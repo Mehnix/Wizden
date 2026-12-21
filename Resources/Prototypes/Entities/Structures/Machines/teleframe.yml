@@ -1,5 +1,5 @@
 - type: entity
-  id: BaseTeleframe
+  id: BaseTeleframe #This teleframe can be applied to anything, item or structure.
   name: Abstract Teleframe
   description: Abstractly teleporting you since 2599.
   abstract: true
@@ -51,14 +51,13 @@
   - type: Teleframe
     blacklist: #anchored or physics-less entities are already prevented from teleporting, this is for other things
       components:
+      - Ghost
       - Singularity
-      - TeslaEnergyBall
+      - TeslaEnergyBall # As much as it is very funny to teleport the tesla out of its containment, it's only funny so many times...
       - NoFTL
+      - Wall
       tags:
       - TeleportImmune #not great, won't work if you hide the entity in a container.
-      - Diagonal
-      - Wall
-      - Window
   - type: ChargeRecharge
   - type: GuideHelp
     guides:
@@ -74,7 +73,7 @@
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallicStrong
   - type: CollideOnAnchor
-  - type: PowerConsumer #set power draw in ChargeRechargePower component. See EmitterSystem for example.
+  - type: PowerConsumer #set power draw in ChargeRechargePower component.
     voltage: Medium
   - type: NodeContainer
     examinable: true
@@ -113,7 +112,7 @@
     rechargeDuration: 20
   - type: LightningTarget
   - type: StaticPrice
-    price: 10000
+    price: 5000
 
 - type: entity
   id: TeleframeSyndicate
@@ -188,14 +187,14 @@
   description: This is beyond science.
   components:
   - type: Teleframe
-    teleportBeginEffect: [EffectGravityPulse] #so can these but they don't delete themselves automatically
+    teleportBeginEffect: [EffectGravityPulse]
     teleportFinishEffect: [EffectFlashBluespace, EffectGravityPulse]
     teleportScatterRange: 0.25
-    teleportRadius: 1
+    teleportRadius: 0.5
     teleportFailEffect: [EffectFlashBluespace]
     teleportModeEffects:
       Send: MobMothroach #these entities can be anything that doesn't despawn too quickly
       Receive: MobMothroach #they'll delete themselves after teleportation concludes
   - type: ChargeRecharge
-    chargeDuration: 5
+    chargeDuration: 5 #give time for the moffs to wander around
     rechargeDuration: 5

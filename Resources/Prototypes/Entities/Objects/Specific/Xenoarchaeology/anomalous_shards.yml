@@ -1,5 +1,5 @@
 - type: entity
-  parent: [BaseItem, BaseXenoArtifact]
+  parent: [BaseItem, BaseArtifact]
   id: XenoArtifactShard
   name: anomalous shard
   description: A shard of a greater whole, still possessing a fraction of ancient power.

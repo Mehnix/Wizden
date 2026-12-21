@@ -187,7 +187,7 @@
 
 - type: entity
   name: bluespace depth charge
-  id: BluespaceDepthcharge
+  id: TeleportCharge
   parent: BaseItem
   description: A football-sized sensor device that can survive the rigors of teleportation and collect data in the depths of unreality.
                It needs to be returned for analysis at the science department's research servers. Maybe you could help it along that journey.

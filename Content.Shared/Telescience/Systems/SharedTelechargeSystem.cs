@@ -39,22 +39,22 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
     /// </summary>
     private void OnTeleported(Entity<TelechargeComponent> ent, ref TeleframeUserTeleportedEvent args)
     {
-        if (GetWhitelistTargets(ent.Owner, ent.Comp.Range, ent.Comp.Blacklist).Count > 0) //if detecting anything on the blacklist in range, stop immediately.
+        if (_lookup.GetEntitiesInRange<TelechargeRechargingComponent>(Transform(ent).Coordinates, ent.Comp.Range, RangeFlags).Count > 0) //if detecting anything on the blacklist in range, stop immediately.
             return;
 
-        var inRange = GetWhitelistTargets(ent.Owner, ent.Comp.Range, ent.Comp.Whitelist);
-        if (inRange.Count <= 0) //if no targets in range, say so. Gotta go out and look for signs.
+        var inRange = _lookup.GetEntitiesInRange<TelescienceFractureComponent>(Transform(ent).Coordinates, ent.Comp.Range, RangeFlags);
+        if (inRange == null) //if no targets in range, say so. Gotta go out and look for signs.
         {
             var message = Loc.GetString("telecharge-range-none", ("range", ent.Comp.Range));
             SendRadioMessage(ent, message);
             return;
         }
-        var inScanRange = GetWhitelistTargets(ent.Owner, ent.Comp.ScanRange, ent.Comp.Whitelist);
 
+        var inScanRange = _lookup.GetEntitiesInRange<TelescienceFractureComponent>(Transform(ent).Coordinates, ent.Comp.ScanRange, RangeFlags);
         var telechargePos = _transform.ToMapCoordinates(Transform(ent).Coordinates);
 
-        var (closeEnt, closeDistance) = GetClosest(inRange!, telechargePos); //the user will only know the teleported target destination coords, but distance is calculated from the true, scattered location. Introducing uncertainty.
-        if (inScanRange.Count <= 0) //if targets in range, but none in scan range, say how far away closest is
+        var (closeEnt, closeDistance) = GetClosest(inRange, telechargePos); //the user will only know the teleported target destination coords, but distance is calculated from the true, scattered location. Introducing uncertainty.
+        if (inScanRange == null) //if targets in range, but none in scan range, say how far away closest is
         {
             //telecharge-range-detect = [num] distortions detected, closest [distance] metres away, adjust coordinates to bring within [range] metre scanning range.
             var message = Loc.GetString("telecharge-range-detect", ("num", inRange.Count), ("distance", closeDistance!.Value), ("range", ent.Comp.ScanRange));
@@ -87,12 +87,13 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
         }
 
     }
+
     /// <summary>
     /// On a teleport incident send a custom event to whitelisted elements in scanning range so they can do something.
     /// </summary>
     private void OnIncident(Entity<TelechargeComponent> ent, ref TeleframeUserIncidentEvent args)
     {
-        var inScanRange = GetWhitelistTargets(ent.Owner, ent.Comp.ScanRange, ent.Comp.Whitelist);
+        var inScanRange = _lookup.GetEntitiesInRange<TelescienceFractureComponent>(Transform(ent).Coordinates, ent.Comp.ScanRange, RangeFlags);
         if (inScanRange != null)
         {
             foreach (var target in inScanRange) //for each scanned target
@@ -130,8 +131,11 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
     /// <param name="targets">Hashset of all targets</param>
     /// <param name="source">MapCoordinates of Telecharge</param>
     /// <returns>Closest entity and its MapCoordinates</returns>
-    private (EntityUid, double?) GetClosest(HashSet<EntityUid> targets, MapCoordinates source)
+    private (EntityUid, double?) GetClosest(HashSet<Entity<TelescienceFractureComponent>>? targets, MapCoordinates source)
     {
+        if (targets == null)
+            return (EntityUid.Invalid, null);
+
         double? closest = null;
         var closestEnt = new EntityUid();
         foreach (var target in targets)
@@ -144,28 +148,6 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
             }
         }
         return (closestEnt, closest);
-    }
-
-    /// <summary>
-    /// Check within telecharge's range to pick out whitelisted targets
-    /// </summary>
-    /// <param name="ent">The Telecharge Entity</param>
-    /// <param name="range">Range to scan in</param>
-    /// <param name="whitelist">Accepted Whitelist</param>
-    /// <returns>Hashset of whitelisted targets</returns> <
-    private HashSet<EntityUid> GetWhitelistTargets(EntityUid ent, float range, EntityWhitelist? whitelist = null)
-    {
-        var entities = _lookup.GetEntitiesInRange(ent, range, RangeFlags); //get all entities within range
-        var whitelistEntities = new HashSet<EntityUid>();
-        foreach (var target in entities) //for each entity
-        {
-            if (_whitelistSystem.IsWhitelistPass(whitelist, target)) //check if matching whitelist
-            {
-                whitelistEntities.Add(target); //if yes, add to list
-                //Log.Debug(target.ToString());
-            }
-        }
-        return whitelistEntities; //return whitelisted entities in range
     }
 
     /// <summary>

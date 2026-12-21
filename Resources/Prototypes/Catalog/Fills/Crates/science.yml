@@ -56,8 +56,8 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        #- id: TeleportCharge
-        #  amount: 2
+        - id: TeleportCharge
+          amount: 2
         - id: TeleportBeacon
           amount: 2
         - id: Multitool

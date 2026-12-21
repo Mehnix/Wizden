@@ -265,8 +265,19 @@
   - Tools
   completetime: 5
   materials:
+    Steel: 400
+    Glass: 200
+    Plasma: 50
+
+- type: latheRecipe
+  id: TeleportCharge
+  result: TeleportCharge
+  categories:
+  - Tools
+  completetime: 3
+  materials:
     Steel: 500
-    Glass: 300
+    Glass: 400
     Plasma: 100
 
 - type: latheRecipe

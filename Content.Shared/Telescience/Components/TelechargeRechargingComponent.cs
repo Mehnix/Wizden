@@ -8,9 +8,8 @@ namespace Content.Shared.Telescience.Components;
 /// <seealso cref="TelechargeComponent"/>
 /// </summary>
 /// <remarks>
-/// Gee Bill! Is that a THIRD timer-related component?
-/// Sure is Bob. Telecharges specifically won't scan if they detect another recharging telecharge, that way you can't stack a load at once to drain a bajillion science and spam the radio channel!
-/// That makes no se- It's game balance Bob now shut your mouth they need to be unique because you wouldn't want this effect triggering if a telecharge scans a recharging teleframe.
+/// Telecharges specifically won't scan if they detect another recharging telecharge,
+/// that way you can't stack a load at once to drain a bajillion science and spam the radio channel.
 /// </remarks>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 public sealed partial class TelechargeRechargingComponent : Component

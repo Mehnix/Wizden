@@ -57,8 +57,7 @@ public sealed partial class TeleframeComponent : Component
     public float TeleportRadius = 1.5f;
 
     /// <summary>
-    /// Blacklisted Tags and Components that won't be teleported
-    /// Amusing things that haven't been included: Observers
+    /// Blacklisted Tags and Components that won't be teleported. Anchored and Physics-less entities are prevented innately.
     /// </summary>
     [DataField, ViewVariables]
     public EntityWhitelist? Blacklist;

@@ -4,7 +4,7 @@
   id: ScienceEquipmentStatic
   recipes:
     - TeleportBeacon
-    #- TeleportCharge
+    - TeleportCharge
 
 - type: latheRecipePack
   id: ScienceBoardsStatic

@@ -15,21 +15,6 @@ namespace Content.Shared.Telescience.Components;
 public sealed partial class TelechargeComponent : Component
 {
     /// <summary>
-    /// What to look for on teleporting
-    /// </summary>
-    [DataField]
-    public EntityWhitelist? Whitelist;
-
-    /// <summary>
-    /// If detecting anything on this list stop immediately and don't scan
-    /// </summary>
-    /// <remarks>
-    /// Keep <see cref="TelechargeRechargingComponent"=> on this to prevent multiple telecharges scanning from a single teleport.
-    /// </remarks>
-    [DataField]
-    public EntityWhitelist? Blacklist;
-
-    /// <summary>
     /// Detection range (radius)
     /// </summary>
     [DataField]
