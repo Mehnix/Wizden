@@ -4,15 +4,16 @@
   placement:
     mode: SnapgridCenter
   components:
-  - type: EmitSoundOnSpawn
-    sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_start.ogg
-      volume: 5
-  - type: EmitSoundOnTrigger #send trigger event to delete with sound
-    positional: true
-    sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
-      volume: 5
+  - type: Sprite
+    sprite: Structures/Specific/Anomalies/Cores/bluespace_core.rsi
+    scale: 2,2
+    noRot: true
+    layers:
+    - state: core
+      shader: unshaded
+    - state: pulse
+      shader: unshaded
+  - type: InteractionOutline
   - type: Physics
     bodyType: Static
     fixedRotation: false
@@ -25,13 +26,44 @@
         density: 20
         mask:
         - ItemMask
-  - type: DeleteOnTrigger
+  - type: TeleframeTeleportal
+    teleportalDestructionEffect: EffectGravityPulse
+  - type: EmitSoundOnSpawn
+    positional: true
+    sound:
+      path: /Audio/Effects/Grenades/Supermatter/supermatter_start.ogg
+      volume: 5
   - type: Tag
     tags:
     - TeleportImmune
-  - type: TeleframeTeleportal
-    teleportalDestructionEffect: EffectGravityPulse
 
+- type: entity
+  id: BaseTeleportEffectQuiet
+  parent: BaseTeleportEffect
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Structures/Specific/Anomalies/Cores/flesh_core.rsi
+    scale: 1,1
+  - type: EmitSoundOnSpawn
+    positional: true
+    sound:
+      path: /Audio/Effects/Grenades/Supermatter/supermatter_start.ogg
+      volume: -5 #the volume of this doesn't work >:(((((((((((((
+      range: 5
+  - type: EmitSoundOnTrigger #send trigger event to delete with sound
+    positional: true
+    sound:
+      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
+      volume: -5
+      range: 5
+  - type: PointLight
+    enabled: true
+    color: "#a05555"
+    energy: 2
+    radius: 2
+    softness: 2
+    offset: "0, 0"
 
 - type: entity
   id: TeleportToEffect
@@ -40,10 +72,8 @@
   description: Something's about to arrive...
   categories: [ HideSpawnMenu ]
   components:
-  - type: WarpPoint #it's there if you can catch it for the few seconds it'll exist
-    location: Teleportation Warp Point
-    follow: true
   - type: EmitSoundOnSpawn
+    positional: true
     sound:
       path: /Audio/Effects/Grenades/Supermatter/whitehole_start.ogg
       volume: 5
@@ -68,6 +98,11 @@
     radius: 5
     softness: 1
     offset: "0, 0"
+#  - type: ScreechShockWave
+#    waveSpeed: 30
+#    fadeTime: 10
+#    downScale: 15
+#    waveStrength: 1.5
 
 - type: entity
   id: TeleportFromEffect
@@ -101,7 +136,7 @@
 
 - type: entity
   id: TeleportToEffectQuiet
-  parent: BaseTeleportEffect
+  parent: BaseTeleportEffectQuiet
   name: bluespace distortion
   description: Rare to see, rarer to survive what comes through.
   categories: [ HideSpawnMenu ]
@@ -109,15 +144,9 @@
   - type: EmitSoundOnSpawn
     positional: true
     sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
+      path: /Audio/Effects/Grenades/Supermatter/whitehole_start.ogg
       volume: -5
-      range: 4
-  - type: EmitSoundOnTrigger #send trigger event to delete with sound
-    positional: true
-    sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
-      volume: -5
-      range: 4
+      range: 5
   - type: AmbientSound
     enabled: true
     volume: -3
@@ -132,33 +161,14 @@
   - type: SingularityDistortion
     intensity: -25
     falloffPower: 1.5
-  - type: PointLight
-    enabled: true
-    color: "#a05555"
-    energy: 2
-    radius: 2
-    softness: 2
-    offset: "0, 0"
 
 - type: entity
   id: TeleportFromEffectQuiet
-  parent: BaseTeleportEffect
+  parent: BaseTeleportEffectQuiet
   name: bluespace distortion
   description: The barest of distortions.
   categories: [ HideSpawnMenu ]
   components:
-  - type: EmitSoundOnSpawn
-    positional: true
-    sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
-      volume: -5 #the volume of this doesn't work >:(((((((((((((
-      range: 5
-  - type: EmitSoundOnTrigger #send trigger event to delete with sound
-    positional: true
-    sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_end.ogg
-      volume: -5
-      range: 5
   - type: AmbientSound
     enabled: true
     volume: -3
@@ -174,11 +184,3 @@
   - type: SingularityDistortion
     intensity: 25
     falloffPower: 1.5
-  - type: PointLight
-    enabled: true
-    color: "#a05555"
-    energy: 2
-    radius: 2
-    softness: 2
-    offset: "0, 0"
-

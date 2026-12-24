@@ -1,21 +1,27 @@
+using Content.Shared.Administration.Logs;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
+using Content.Shared.Database;
 using Content.Shared.Telescience.Components;
 using Content.Shared.Telescience.Events;
 using Robust.Shared.Random;
+
 using Robust.Shared.Toolshed;
 
 namespace Content.Shared.Telescience.Systems;
 
 public abstract partial class SharedTelescienceFractureSystem : EntitySystem
 {
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] protected IRobustRandom Random = default!;
     [Dependency] private AnomalySystem _anomaly = default!;
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<TelescienceFractureComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<TelescienceFractureComponent, TelechargeScanEvent>(OnScanned);
+        SubscribeLocalEvent<TelescienceFractureComponent, TeleframeUserIncidentEvent>(OnScanIncident);
     }
 
     private void OnStartup(Entity<TelescienceFractureComponent> ent, ref ComponentStartup args)
@@ -32,8 +38,8 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
     /// <param name="args"></param>
     private void OnScanned(Entity<TelescienceFractureComponent> ent, ref TelechargeScanEvent args)
     {
-        Log.Debug("Scanned");
-        var damage = DoScanDamage(ent, args.Distance, args.IncidentMult);
+        var damage = DoScanDamage(ent, args.Distance, ent.Comp.DamageMult);
+        ent.Comp.DamageMult = 1;
         if (HasComp<TelechargeComponent>(args.Telecharge))
         {
             var scienceDamage = (damage * ent.Comp.MaxScience);
@@ -47,8 +53,18 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
             RaiseLocalEvent(args.Telecharge, ref scienceEv); //send a science event back to the telecharge
         }
     }
+
     /// <summary>
-    /// deal damage, increase severity and pulse if not going supercritical
+    /// Amplify the next scan event
+    /// </summary>
+    private void OnScanIncident(Entity<TelescienceFractureComponent> ent, ref TeleframeUserIncidentEvent args)
+    {
+        ent.Comp.DamageMult = 1 + args.Severity;
+        Dirty(ent);
+    }
+
+    /// <summary>
+    /// Deal damage, increase severity and pulse if not going supercritical
     /// </summary>
     /// <param name="ent">The Fracture</param>
     /// <param name="distance">Distance from the fracture</param>
@@ -56,15 +72,14 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
     /// <returns></returns>
     private float DoScanDamage(Entity<TelescienceFractureComponent> ent, float distance, float multiplier)
     {
-        var damage = ent.Comp.Gradiant / (ent.Comp.Gradiant + distance);
+        var damage = multiplier * ent.Comp.Gradiant / (ent.Comp.Gradiant + distance);
         if (TryComp<AnomalyComponent>(ent, out var anomComp))
         {
-            Log.Debug($"Dealt {damage} severity damage to {ToPrettyString(ent.Owner)}");
+            _adminLogger.Add(LogType.Anomaly, $"Dealt {damage} severity damage to {ToPrettyString(ent.Owner)}");
             _anomaly.ChangeAnomalySeverity(ent.Owner, damage, anomComp); //update severity from scanning, will blow up if over 1.
-            if (anomComp.Severity < 1)
-                _anomaly.DoAnomalyPulse(ent.Owner, anomComp); //if we aren't going to blow up, then pulse in response to being scanned instead
         }
         return damage;
     }
+
 }
 

@@ -22,14 +22,13 @@ public sealed partial class TeleframeSystem : SharedTeleframeSystem
     protected override void InitializeRadio()
     {
         base.InitializeRadio();
-
-        SubscribeLocalEvent<TeleframeConsoleRadioComponent, TeleframeToConsoleRelayEvent<TeleframeInitiatedEvent>>(OnRadioTeleported);
     }
 
     // in server as nav beacons arent in shared, no idea why as it uses nothing from the server
     /// <summary>
     /// Prepare to send teleport initiation message, gets target and constructs message around its location
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnRadioTeleported(Entity<TeleframeConsoleRadioComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeInitiatedEvent> args)
     {
         var target = Xform.ToMapCoordinates(Transform(GetTeleportalTarget(args.Args.TeleportInfo)).Coordinates);

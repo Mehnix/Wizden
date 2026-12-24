@@ -11,16 +11,6 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     protected virtual void InitializeConsole()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<TeleframeConsoleComponent, MapInitEvent>(OnConsoleMapInit);
-        SubscribeLocalEvent<TeleframeConsoleComponent, NewLinkEvent>(OnNewLink);
-        SubscribeLocalEvent<TeleframeConsoleComponent, SourcePortDisconnectedEvent>(OnPortDisconnected);
-        SubscribeLocalEvent<TeleframeConsoleComponent, GotEmaggedEvent>(OnConsoleEmagged);
-        SubscribeLocalEvent<TeleframeConsoleComponent, TeleframeToConsoleRelayEvent<TeleframeReadyEvent>>(OnReady);
-        SubscribeLocalEvent<TeleframeConsoleComponent, TeleframeToConsoleRelayEvent<TeleframeIncidentEvent>>(OnIncident);
-
-        SubscribeLocalEvent<TeleframeConsoleComponent, BoundUIOpenedEvent>(OnUiOpen);
-        SubscribeLocalEvent<TeleframeConsoleComponent, BoundUIClosedEvent>(OnUiClosed);
     }
 
     #region Linking
@@ -28,6 +18,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Links a Teleframe console to itself if it is also a Teleframe
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnConsoleMapInit(Entity<TeleframeConsoleComponent> ent, ref MapInitEvent args)
     {
         if (TryComp<TeleframeComponent>(ent, out var teleComp)) //are we a teleframe? If so, link to ourselves
@@ -42,6 +33,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Links both Teleframe console and Teleframe
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnNewLink(Entity<TeleframeConsoleComponent> ent, ref NewLinkEvent args) //stolen from SharedArtifactAnalyzerSystem
     {
         if (TryComp<TeleframeComponent>(args.Sink, out var tp)) //link Teleframe to Teleframe console
@@ -56,6 +48,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Disconnects Teleframe Console and Teleframe, setting both sides' Linked variables to null
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnPortDisconnected(Entity<TeleframeConsoleComponent> ent, ref SourcePortDisconnectedEvent args) //stolen from SharedArtifactAnalyzerSystem
     {
         var tpUid = ent.Comp.LinkedTeleframe;
@@ -78,10 +71,11 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Play a sound from the console to indicate it is ready for use again
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnReady(Entity<TeleframeConsoleComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeReadyEvent> args)
     {
         Log.Debug($"{ToPrettyString(GetEntity(args.Args.User))}");
-        _audio.PlayPredicted(ent.Comp.TeleportRechargedSound, ent.Owner, GetEntity(args.Args.User));
+        _audio.PlayPredicted(ent.Comp.TeleportRechargedSound, ent.Owner, ent.Owner);
     }
 
     /// <summary>
@@ -89,7 +83,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// </summary>
     /// <param name="ent"></param>
     /// <param name="args"></param>
-
+    [SubscribeLocalEvent]
     private void OnIncident(Entity<TeleframeConsoleComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeIncidentEvent> args)
     {
         // Something Something just a week away
@@ -100,6 +94,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Adds the emag flag
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnConsoleEmagged(Entity<TeleframeConsoleComponent> ent, ref GotEmaggedEvent args)
     {
         if (!_emag.CompareFlag(args.Type, EmagType.Interaction))

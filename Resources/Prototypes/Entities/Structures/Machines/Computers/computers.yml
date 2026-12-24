@@ -1473,18 +1473,9 @@
   name: teleframe console
   description: Links to a teleframe to set its coordinates, keeps quiet.
   components:
-  - type: Sprite
-    layers:
-    - map: [ "computerLayerBody" ]
-      state: computer
-    - map: [ "computerLayerKeyboard" ]
-      state: generic_keyboard
-    - map: [ "computerLayerScreen" ]
-      state: telesci
-    - map: [ "computerLayerKeys" ]
-      state: telesci_key
-    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: generic_panel_open
+  - type: ComputerVisuals
+    stateScreen: telesci
+    stateKeys: telesci_key
   - type: DeviceList
   - type: DeviceNetwork
     deviceNetId: Wired

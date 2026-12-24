@@ -5,6 +5,7 @@ uniform highp vec2 positionInput;
 uniform highp vec2 renderScale;
 uniform highp float life;
 uniform highp float range;
+uniform highp vec4 col;
 
 void fragment() {
 	highp vec2 finalCoords = (FRAGCOORD.xy - positionInput) / (renderScale * 32.0);
@@ -29,22 +30,22 @@ void fragment() {
 		p = (n - 0.05) / (0.132 - 0.05);
 		a = p;
 		lCol = vec3(0.0);
-		rCol = vec3(0.098, 0.406, 0.112);
+		rCol = vec3(0.4)*col.rgb;
 	} else if (n < 0.186) {
 		p = (n - 0.132) / (0.186 - 0.132);
 		a = 1.0;
-		lCol = vec3(0.098, 0.406, 0.112);
-		rCol = vec3(0.168, 1.000, 0.288);
+		lCol = vec3(0.4)*col.rgb;
+		rCol = 0.8*col.rgb;
 	} else if (n < 0.388) {
 		p = (n - 0.186) / (0.388 - 0.186);
 		a = 1.0;
-		lCol = vec3(0.168, 1.000, 0.288);
-		rCol = vec3(0.583, 1.000, 0.640);
+		lCol = vec3(0.6)*col.rgb;
+		rCol = col.rgb;
 	} else if (n >= 0.388) {
 		p = (n - 0.388) / 0.5;
 		a = 1.0;
-		lCol = vec3(0.583, 1.000, 0.640);
-		rCol = vec3(1.000, 1.000, 1.000);
+		lCol = vec3(0.8)*col.rgb;
+		rCol = col.rgb;
 	}
 
 	p = clamp(p, 0.0, 1.0);

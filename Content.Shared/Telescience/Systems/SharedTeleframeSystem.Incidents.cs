@@ -10,22 +10,25 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
 {
     protected virtual void InitializeIncidents()
     {
-        SubscribeLocalEvent<TeleframeIncidentLiableComponent, TeleframeTeleportedAllEvent>(OnIncidentTeleported);
-        SubscribeLocalEvent<TeleframeIncidentLiableComponent, TeleframeTeleportFailedEvent>(OnIncidentFailed);
-
-        SubscribeLocalEvent<TeleframeIncidentLiableComponent, GotEmaggedEvent>(OnIncidentEmagged);
+        base.Initialize();
     }
+
     /// <summary>
     /// Once the teleframe finishes teleportation, roll for incident
     /// </summary>
-
-    private void OnIncidentTeleported(Entity<TeleframeIncidentLiableComponent> ent, ref TeleframeTeleportedAllEvent args)
+    [SubscribeLocalEvent]
+    private void OnIncidentTeleported(Entity<TeleframeIncidentLiableComponent> ent, ref TeleframeTeleportAllEvent args)
     {
         if (!TryRollForIncident(ent, out var severity))
             return;
 
-        if (severity != null)
+        if (severity == null)
             return;
+
+        //Tell all entities that were teleported that they're suffering an incident as they may have unique interactions
+        var ev = new TeleframeUserIncidentEvent(severity!.Value, ent.Comp.IncidentMultiplier);
+        foreach (var teleported in args.Teleported)
+            RaiseLocalEvent(teleported, ref ev);
 
         var rand = new RobustRandom(); //generate a new RobustRandom object with its own seed the Client and Server can agree on
         rand.SetSeed(SharedRandomExtensions.HashCodeCombine((int)_timing.CurTick.Value, GetNetEntity(ent.Owner).Id));
@@ -47,6 +50,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Teleport failiures can also result in incidents, but only at the source
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnIncidentFailed(Entity<TeleframeIncidentLiableComponent> ent, ref TeleframeTeleportFailedEvent args)
     {
         if (!TryRollForIncident(ent, out var severity))
@@ -69,6 +73,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// Adds the emag flag to the Teleframe, makes the Teleframe more dangerous, cumulative with any other effect that does that.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnIncidentEmagged(Entity<TeleframeIncidentLiableComponent> ent, ref GotEmaggedEvent args)
     {
         if (!_emag.CompareFlag(args.Type, EmagType.Interaction))

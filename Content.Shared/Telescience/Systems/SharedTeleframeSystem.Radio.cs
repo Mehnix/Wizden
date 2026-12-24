@@ -7,18 +7,19 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
 {
     protected virtual void InitializeRadio()
     {
-        SubscribeLocalEvent<TeleframeConsoleRadioComponent, TeleframeToConsoleRelayEvent<TeleframeTeleportFailedEvent>>(OnRadioTeleportFailed);
+        base.Initialize();
     }
 
     /// <summary>
     /// Sends message for teleport failiures, reason provided beforehand.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnRadioTeleportFailed(Entity<TeleframeConsoleRadioComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeTeleportFailedEvent> args)
     {
         SendRadioMessage(ent, args.Args.Reason);
     }
 
-    // See server-side 
+    // See server-side
     protected virtual void SendRadioMessage(Entity<TeleframeConsoleRadioComponent> ent, string message)
     {
     }

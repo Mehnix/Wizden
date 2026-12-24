@@ -28,5 +28,6 @@ public sealed partial class RadiationPulseSystem : EntitySystem
         {
             component.VisualRange = radSource.Intensity / radSource.Slope;
         }
+        Dirty(uid, component);
     }
 }

@@ -8,13 +8,12 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     protected virtual void InitializeTeleportal()
     {
         base.Initialize();
-        SubscribeLocalEvent<TeleframeTeleportalComponent, EmpPulseEvent>(OnEmpPulseTeleportal);
-        SubscribeLocalEvent<TeleframeTeleportalComponent, EntityTerminatingEvent>(OnDeletion);
     }
 
     /// <summary>
     /// EMP's kill teleportals because the pulse travels through the portal and zaps the teleframe or something like that
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnEmpPulseTeleportal(Entity<TeleframeTeleportalComponent> ent, ref EmpPulseEvent args)
     {
         if (ent.Comp.Teleframe is not { } teleEnt)
@@ -27,7 +26,8 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// If portals are somehow deleted, fail immediately
     /// EndTeleportCharge has another contingency that also does this
     /// </summary>
-    private void OnDeletion(Entity<TeleframeTeleportalComponent> ent, ref EntityTerminatingEvent args)
+    [SubscribeLocalEvent]
+    private void OnDeletion(Entity<TeleframeTeleportalComponent> ent, ref ComponentShutdown args)
     {
         PredictedSpawnNextToOrDrop(ent.Comp.TeleportalDestructionEffect, ent.Owner); //kaput!
         if (ent.Comp.Teleframe is not { } teleEnt)

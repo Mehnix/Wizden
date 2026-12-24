@@ -13,3 +13,48 @@
       collection:
         RadiationPulse
   - type: RadiationPulse
+    color: "#32eb3b"
+
+- type: entity
+  parent: RadiationPulse
+  id: RadiationPulseBlue
+  components:
+  - type: RadiationPulse
+    color: "#169ee2"
+
+- type: entity
+  parent: RadiationPulse
+  id: RadiationPulseBlueFlash
+  components:
+  - type: RadiationSource
+    intensity: 1
+  - type: EmitSoundOnSpawn
+    sound: /Audio/Effects/Lightning/lightningbolt.ogg
+  - type: RadiationPulse
+    color: "#169ee2"
+  - type: PointLight
+    radius: 10.5
+    energy: 15
+    color: "#18abf5"
+
+- type: entity
+  parent: RadiationPulse
+  id: RadiationPulseRed
+  components:
+  - type: RadiationPulse
+    color: "#a11313"
+  - type: RadiationSource
+    intensity: 3
+
+- type: entity
+  parent: RadiationPulse
+  id: RadiationPulseRedFlash
+  components:
+  - type: RadiationSource
+    intensity: 1
+  - type: RadiationPulse
+    color: "#a11313"
+  - type: PointLight
+    radius: 5
+    energy: 5
+    color: "#a11313"

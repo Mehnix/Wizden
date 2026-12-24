@@ -23,7 +23,8 @@ public sealed partial class TelescienceFractureComponent : Component
     public int MinScienceRoll = 15000;
 
     /// <summary>
-    /// science points gradiant, damage = MaxHealth * x/distance+x
+    /// science points gradiant, damage = Multiplier * Gradiant/(Distance+Gradiant)
+    /// blows up the anomaly if damage is more than 1
     /// </summary>
     [DataField]
     public float Gradiant = 2f;
@@ -34,11 +35,17 @@ public sealed partial class TelescienceFractureComponent : Component
     /// The distortion's maximum extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public int MaxScience = 1000;
+    public int MaxScience = 10000;
 
     /// <summary>
     /// The distortion's current extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
     public int CurrentScience = 1000;
+
+    /// <summary>
+    /// How much extra damage the next scan will deal, modified by incidents.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float DamageMult = 1f;
 }

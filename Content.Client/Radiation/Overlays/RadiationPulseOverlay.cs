@@ -62,6 +62,7 @@ namespace Content.Client.Radiation.Overlays
                 shd?.SetParameter("range", instance.Range);
                 var life = (_gameTiming.RealTime - instance.Start).TotalSeconds / instance.Duration;
                 shd?.SetParameter("life", (float)life);
+                shd?.SetParameter("col", instance.Color);
 
                 // There's probably a very good reason not to do this.
                 // Oh well!
@@ -99,7 +100,8 @@ namespace Content.Client.Radiation.Overlays
                                     _transform.GetMapCoordinates(pulseEntity),
                                     pulse.VisualRange,
                                     pulse.StartTime,
-                                    pulse.VisualDuration
+                                    pulse.VisualDuration,
+                                    pulse.Color.RGBA
                                 )
                             )
                     );
@@ -116,6 +118,7 @@ namespace Content.Client.Radiation.Overlays
                     var shaderInstance = _pulses[pulseEntity];
                     shaderInstance.instance.CurrentMapCoords = _transform.GetMapCoordinates(pulseEntity);
                     shaderInstance.instance.Range = pulse.VisualRange;
+                    shaderInstance.instance.Color = pulse.Color.RGBA;
                 }
                 else
                 {
@@ -134,12 +137,13 @@ namespace Content.Client.Radiation.Overlays
                 && transformSystem.InRange(transformComponent.Coordinates, transformSystem.ToCoordinates(transformComponent.ParentUid, currentEyeLoc), MaxDist);
         }
 
-        private sealed record RadiationShaderInstance(MapCoordinates CurrentMapCoords, float Range, TimeSpan Start, float Duration)
+        private sealed record RadiationShaderInstance(MapCoordinates CurrentMapCoords, float Range, TimeSpan Start, float Duration, Vector4 Color)
         {
             public MapCoordinates CurrentMapCoords = CurrentMapCoords;
             public float Range = Range;
             public TimeSpan Start = Start;
             public float Duration = Duration;
+            public Vector4 Color = Color;
         };
     }
 }

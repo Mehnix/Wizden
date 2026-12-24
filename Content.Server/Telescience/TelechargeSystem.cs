@@ -19,7 +19,6 @@ public sealed partial class TelechargeSystem : SharedTelechargeSystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<TelechargeComponent, AfterInteractEvent>(OnAfterInteract);
     }
 
     public override void Update(float frameTime)
@@ -45,6 +44,7 @@ public sealed partial class TelechargeSystem : SharedTelechargeSystem
     /// <summary>
     /// Transfer science stored in the telecharge to a research server if it has any.
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnAfterInteract(Entity<TelechargeComponent> ent, ref AfterInteractEvent args) //basically the same as science disks
     {
         if (!args.CanReach)

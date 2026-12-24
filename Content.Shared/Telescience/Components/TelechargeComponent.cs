@@ -18,7 +18,7 @@ public sealed partial class TelechargeComponent : Component
     /// Detection range (radius)
     /// </summary>
     [DataField]
-    public int Range = 25;
+    public int Range = 20;
 
     /// <summary>
     /// Sends a special event to detected targets if the entity this component is attached to suffers a teleport incident
@@ -35,7 +35,7 @@ public sealed partial class TelechargeComponent : Component
     /// Max range at which the telecharge gains science from a distortion
     /// </summary>
     [DataField]
-    public int ScanRange = 5;
+    public int ScanRange = 4;
 
     /// <summary>
     /// Time before telecharge cools off. A cooling off telecharge has the TelechargeRechargingComponent, which can be added to the blacklist to prevent other telecharges scanning
@@ -54,13 +54,22 @@ public sealed partial class TelechargeComponent : Component
 [NetSerializable, Serializable]
 public enum TelechargeVisuals : byte
 {
-    VisualState
+    ChargeState,
+    ContentState
 }
 
 [NetSerializable, Serializable]
-public enum TelechargeVisualState : byte
+public enum TelechargeContentState : byte
+{
+    Empty,
+    Full
+}
+
+[NetSerializable, Serializable]
+public enum TelechargeChargeState : byte
 {
     Empty,
     Recharging,
-    Full
+    Charged
 }
+

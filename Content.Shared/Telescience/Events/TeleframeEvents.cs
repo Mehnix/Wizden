@@ -42,10 +42,10 @@ public readonly record struct TeleframeTeleportBeginEvent(EntityUid Teleframe, T
 public readonly record struct TeleframeUserTeleportedEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo);
 
 /// <summary>
-/// Event raised on the teleframe just after it has finished teleporting everything it can
+/// Event raised on the teleframe just before it teleports everything it can
 /// </summary>
 [ByRefEvent]
-public readonly record struct TeleframeTeleportedAllEvent(List<EntityUid> Teleported, TeleframeActiveTeleportInfo TeleportInfo);
+public readonly record struct TeleframeTeleportAllEvent(List<EntityUid> Teleported, TeleframeActiveTeleportInfo TeleportInfo);
 
 /// <summary>
 /// Event raised on the teleframe and console when experiencing a teleport incident
@@ -57,7 +57,7 @@ public record struct TeleframeIncidentEvent(float Score, float IncidentMult);
 /// Event raised on entities that are to experience a teleport incident
 /// </summary>
 [ByRefEvent]
-public record struct TeleframeUserIncidentEvent(float Score, float IncidentMult);
+public record struct TeleframeUserIncidentEvent(float Severity, float IncidentMult);
 
 /// <summary>
 /// Event raised on the teleframe and upgrades when it has finished recharging and may be used again

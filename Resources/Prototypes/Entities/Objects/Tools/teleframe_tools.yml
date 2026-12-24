@@ -70,7 +70,7 @@
   components:
   - type: Item
     sprite: Objects/Tools/handheld_teleframe_console.rsi
-    size: Normal
+    size: Small
   - type: Sprite
     sprite: Objects/Tools/handheld_teleframe_console.rsi
     state: icon
@@ -140,7 +140,7 @@
 
 - type: entity
   name: handheld teleframe
-  parent: [BaseHandheldComputer, BaseCentcommContraband]
+  parent: [BaseHandheldComputer, BaseTeleframe, BaseCentcommContraband]
   id: HandHeldTeleframe
   suffix: Admeme
   description: A miniaturised teleframe for the highest of Central Command. A key to practically anywhere.
@@ -157,7 +157,7 @@
     maxRange: 50000
   - type: TeleframeConsoleRadio
     announcementChannel: CentCom
-    speakIc: true
+    speakIc: false
   - type: ActivatableUI
     key: enum.TeleframeConsoleUiKey.Key
     inHandsOnly: true
@@ -177,13 +177,11 @@
   - type: Teleframe
     teleportScatterRange: 0.25
     teleportRadius: 0.45
-    teleportFailEffect: [EffectFlashBluespace]
-    teleportModeEffects:
-      Send: TeleportFromEffect
-      Receive: TeleportToEffect
+    teleportFinishEffect: [RadiationPulseBlueFlash]
+    teleportFailEffect: [RadiationPulseBlue]
   - type: ChargeRecharge
-    chargeDuration: 0.5
-    rechargeDuration: 1
+    chargeDuration: 3
+    rechargeDuration: 3
 
 - type: entity
   name: bluespace depth charge
@@ -197,9 +195,10 @@
     drawdepth: SmallObjects
     layers:
     - state: icon
-    #- state: fuel
-    #  shader: unshaded
-      #map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+      map: ["TelechargeContentState:"]
+    - state: fuel
+      map: ["TelechargeChargeState"]
+      visible: false
   - type: Item
     size: Normal
     inhandVisuals:
@@ -208,19 +207,21 @@
       right:
       - state: inhand-right
   - type: Appearance
-#  - type: GenericVisualizer
-#    visuals:
-#      enum.TeleChargeVisuals.State:
-#        burnLayer:
-#          True: { visible: true }
-#          False: { visible: false }
+  - type: GenericVisualizer
+    visuals:
+      enum.TelechargeVisuals.ChargeState:
+        TelechargeChargeState:
+          Recharging: { state: fuel, shader: unshaded, visible: true  }
+          Charged:    { state: fuel, shader: shaded, visible: true }
+          Empty:      { state: fuel, visible: false }
+      enum.TelechargeVisuals.ContentState:
+        TelechargeContentState:
+          Empty:      { state: icon, visible: true }
+          Full:       { state: icon_active, visible: true }
   - type: Speech
     speechVerb: Robotic
   - type: Telecharge
     announcementChannel: Science
-    whitelist:
-      components:
-      - TelescienceFracture
 
 - type: entity
   id: RealityFracture
@@ -274,6 +275,7 @@
       collection: RadiationPulse
       params:
         volume: 5
+  - type: VisibilityAnomaly
   - type: EntitySpawnAnomaly
     entries:
     - settings:

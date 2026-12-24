@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Telescience.Systems;
 
-public sealed partial class TeleframeBeaconSystem : EntitySystem
+public sealed partial class SharedTeleframeBeaconSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -18,13 +18,9 @@ public sealed partial class TeleframeBeaconSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-
-        SubscribeLocalEvent<TeleframeBeaconComponent, AfterInteractEvent>(OnBeaconInteract);
-        SubscribeLocalEvent<TeleframeBeaconComponent, NewLinkEvent>(OnNewBeaconLink);
-        SubscribeLocalEvent<TeleframeBeaconComponent, AnchorStateChangedEvent>(OnAnchorChange);
-        SubscribeLocalEvent<TeleframeBeaconComponent, ComponentStartup>(OnBeaconStart); //consider AnchorEntity and Unanchor Entity using an alt action like Fulton to auto-anchor
     }
 
+    [SubscribeLocalEvent]
     private void OnBeaconInteract(Entity<TeleframeBeaconComponent> ent, ref AfterInteractEvent args) //when beacon is used on a console, add it to the console's beaconlist
     {
         if (!_timing.IsFirstTimePredicted) //prevent it getting spammed
@@ -49,13 +45,13 @@ public sealed partial class TeleframeBeaconSystem : EntitySystem
             {
                 console.BeaconList.Add(newBeacon);
                 _audio.PlayPredicted(ent.Comp.LinkSound, args.Used, args.User);
-                _popup.PopupPredicted(Loc.GetString("beacon-linked"), args.Used, args.User);
+                _popup.PopupEntity(Loc.GetString("beacon-linked"), args.Used, args.User);
             }
             else //if found, remove from beaconlist
             {
                 console.BeaconList.Remove(newBeacon);
                 _audio.PlayPredicted(ent.Comp.LinkSound, args.Used, args.User);
-                _popup.PopupPredicted(Loc.GetString("beacon-unlinked"), args.Used, args.User);
+                _popup.PopupEntity(Loc.GetString("beacon-unlinked"), args.Used, args.User);
             }
 
             Dirty(args.Target!.Value, console); //denullable to make happy, if args.Target was actually null it shouldn't get here.
@@ -63,6 +59,7 @@ public sealed partial class TeleframeBeaconSystem : EntitySystem
         }
     }
 
+    [SubscribeLocalEvent]
     private void OnNewBeaconLink(Entity<TeleframeBeaconComponent> ent, ref NewLinkEvent args) //links added via link system, used for static objects
     {
         if (!TryComp<TeleframeConsoleComponent>(args.Sink, out var beacon)) //link Teleframe beacon to Teleframe console
@@ -77,6 +74,7 @@ public sealed partial class TeleframeBeaconSystem : EntitySystem
         Dirty(args.Sink, beacon);
     }
 
+    [SubscribeLocalEvent]
     private void OnAnchorChange(Entity<TeleframeBeaconComponent> ent, ref AnchorStateChangedEvent args)
     {
         if (!HasComp<AnchorableComponent>(ent)) //if it can be anchored, it needs to be to be valid (although if this is called it probably is)
@@ -86,6 +84,7 @@ public sealed partial class TeleframeBeaconSystem : EntitySystem
         Dirty(ent);
     }
 
+    [SubscribeLocalEvent]
     private void OnBeaconStart(Entity<TeleframeBeaconComponent> ent, ref ComponentStartup args)
     {
         if (HasComp<AnchorableComponent>(ent)) //if it can be anchored, it needs to be to be valid

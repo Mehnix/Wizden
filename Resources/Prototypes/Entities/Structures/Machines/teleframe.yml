@@ -4,13 +4,8 @@
   description: Abstractly teleporting you since 2599.
   abstract: true
   components:
-  - type: InteractionOutline
-  - type: Physics
-    bodyType: Static
-    canCollide: false
   - type: Transform
-    anchored: true
-    noRot: true
+  - type: InteractionOutline
   - type: Fixtures
     fixtures:
       fix1:
@@ -51,11 +46,12 @@
   - type: Teleframe
     blacklist: #anchored or physics-less entities are already prevented from teleporting, this is for other things
       components:
-      - Ghost
-      - Singularity
-      - TeslaEnergyBall # As much as it is very funny to teleport the tesla out of its containment, it's only funny so many times...
-      - NoFTL
-      - Wall
+      - Ghost # Observers, fun but you can also just follow a person to teleport with them.
+      - NoFTL # AI eye
+      - Singularity # ...
+      - TeslaEnergyBall # ...
+      - TeleframeTeleportal # The teleportals themselves
+      - Wall # unanchored walls
       tags:
       - TeleportImmune #not great, won't work if you hide the entity in a container.
   - type: ChargeRecharge
@@ -69,6 +65,12 @@
   name: Abstract Structure Teleframe
   abstract: true
   components:
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Transform
+    anchored: true
+    noRot: true
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallicStrong
@@ -99,9 +101,9 @@
   - type: Machine
     board: TeleframeScienceMachineCircuitboard
   - type: Teleframe
-    teleportBeginEffect: [EffectGravityPulse]
-    teleportFinishEffect: [EffectFlashBluespace]
-    teleportFailEffect: [EffectTeslaSparks, EffectFlashBluespace]
+    teleportBeginEffect: null
+    teleportFinishEffect: [RadiationPulseBlueFlash]
+    teleportFailEffect: [RadiationPulseBlue]
     teleportModeEffects:
       Send: TeleportFromEffect
       Receive: TeleportToEffect
@@ -121,8 +123,9 @@
   description: A modification of stolen Nanotrasen blueprints to prioritise reliability and power efficiency for covert infiltration.
   components:
   - type: Teleframe
-    teleportBeginEffect: [EffectGravityPulse]
-    teleportFailEffect: [EffectFlashBluespace]
+    teleportBeginEffect: null
+    teleportFinishEffect: [RadiationPulseRedFlash]
+    teleportFailEffect: [RadiationPulseRed]
     teleportScatterRange: 0.5
     teleportModeEffects:
       Send: TeleportFromEffectQuiet
@@ -166,8 +169,8 @@
   - type: ChargeRechargePower
     powerUseActive: 1000
   - type: ChargeRecharge
-    chargeDuration: 1
-    rechargeDuration: 1
+    chargeDuration: 0.5
+    rechargeDuration: 0.5
   - type: Sprite
     sprite: Structures/teleframe.rsi
     drawdepth: HighFloorObjects

@@ -5,6 +5,7 @@ using Content.Shared.Anomaly.Prototypes;
 using Content.Shared.Database;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Telescience.Events;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Components;
 using Robust.Shared.Audio.Systems;
@@ -59,6 +60,12 @@ public abstract partial class AnomalySystem : EntitySystem
             return;
 
         _physics.SetBodyType(ent, BodyType.Static);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTelechargeScan(Entity<AnomalyComponent> ent, ref TeleframeUserIncidentEvent _)
+    {
+        DoAnomalyPulse(ent, ent.Comp);
     }
 
     public void DoAnomalyPulse(EntityUid uid, AnomalyComponent? component = null)
