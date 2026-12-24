@@ -140,7 +140,7 @@
 
 - type: entity
   name: handheld teleframe
-  parent: [BaseHandheldComputer, BaseTeleframe, BaseCentcommContraband]
+  parent: [BaseHandheldComputer, BaseCentcommContraband]
   id: HandHeldTeleframe
   suffix: Admeme
   description: A miniaturised teleframe for the highest of Central Command. A key to practically anywhere.
@@ -181,7 +181,7 @@
     teleportFailEffect: [RadiationPulseBlue]
   - type: ChargeRecharge
     chargeDuration: 3
-    rechargeDuration: 3
+    rechargeDuration: 1
 
 - type: entity
   name: bluespace depth charge
@@ -286,6 +286,12 @@
         maxRange: 3
       spawns:
       - XenoArtifactShard
+    - settings:
+        spawnOnSuperCritical: true
+        minRange: 0.0
+        maxRange: 0.1
+      spawns:
+      - RadiationPulseBlueLong
   - type: InteractionOutline
   - type: Clickable
   - type: Damageable

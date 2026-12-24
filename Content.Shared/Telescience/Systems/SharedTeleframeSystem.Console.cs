@@ -113,7 +113,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// </summary>
     private void OnUiOpen(Entity<TeleframeConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (!_timing.IsFirstTimePredicted) //prevent it getting spammed
+        if (!Timing.IsFirstTimePredicted) //prevent it getting spammed
             return;
 
         if (!args.UiKey.Equals(TeleframeConsoleUiKey.Key))
@@ -141,7 +141,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// </summary>
     private void OnUiClosed(Entity<TeleframeConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
-        if (_timing.IsFirstTimePredicted) //prevent it getting spammed
+        if (Timing.IsFirstTimePredicted) //prevent it getting spammed
             return;
 
         if (!args.UiKey.Equals(TeleframeConsoleUiKey.Key))

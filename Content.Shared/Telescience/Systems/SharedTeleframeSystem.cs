@@ -1,22 +1,16 @@
-using Content.Shared.Administration.Logs;
 using Content.Shared.ChargeRecharge.Components;
 using Content.Shared.ChargeRecharge.Events;
 using Content.Shared.ChargeRecharge.Systems;
-using Content.Shared.Database;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Physics;
-using Content.Shared.Random.Helpers;
 using Content.Shared.Telescience.Components;
 using Content.Shared.Telescience.Events;
 using Content.Shared.Telescience.Ui;
-using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
-using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Network;
 using System.Numerics;
@@ -26,18 +20,14 @@ namespace Content.Shared.Telescience.Systems;
 public abstract partial class SharedTeleframeSystem : EntitySystem
 {
     [Dependency] protected SharedTransformSystem Xform = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedChargeRechargeSystem _chargeRecharge = default!;
     [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPvsOverrideSystem _pvs = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
-    private const LookupFlags RangeFlags = LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries;
+    [Dependency] protected IGameTiming Timing = default!;
+    protected const LookupFlags RangeFlags = LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries;
     public override void Initialize()
     {
         base.Initialize();
@@ -103,121 +93,9 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <param name="ent">Teleframe Entity</param>
     /// <param name="args">Initiate event containing Activation message, containing coordinates, teleportation mode (send/receive), and optionally a targetable entity</param>
     /// <returns>true if succeeeding, false if failing</returns>
-    [SubscribeLocalEvent]
-    private void OnInitiate(Entity<TeleframeComponent> ent, ref TeleframeInitiateEvent args)
+    protected void StartCharge(Entity<TeleframeComponent> ent, NetEntity? user)
     {
-        if (_timing.ApplyingState)
-            return;
-
-        if (ent.Comp.ActiveTeleportInfo != null || ent.Comp.ReadyToTeleport != true || HasComp<ChargingComponent>(ent) || HasComp<RechargingComponent>(ent)) //nuh uh
-            return;
-
-        var sourceEffect = ent.Comp.TeleportModeEffects.GetValueOrDefault(args.Msg.Mode); //Get the effect associated with the teleportation mode at the source of teleportation (EG: Send -> From)
-        var targetEffect = ent.Comp.TeleportModeEffects.GetValueOrDefault(args.Msg.Mode.GetOpposite()); //Get the other effect for the target
-
-        var sourcePortal = EntityUid.Invalid;
-        var targetPortal = EntityUid.Invalid;
-
-        sourcePortal = PredictedSpawnNextToOrDrop(sourceEffect, ent.Owner); //put source teleportal at teleportation source (The Teleframe)
-        if (GetEntity(args.Msg.TargetEnt) != EntityUid.Invalid) //if there's a known entity associated with the target, use that instead of just coordinates
-            targetPortal = PredictedSpawnNextToOrDrop(targetEffect, GetEntity(args.Msg.TargetEnt));
-        else
-            targetPortal = PredictedSpawn(targetEffect, args.Msg.Coords); //put target teleportal on target Coords.
-
-        if (ent.Comp.TeleportBeginEffect != null) //create start effects at teleportals
-        {
-            foreach (var effect in ent.Comp.TeleportBeginEffect)
-            {
-                PredictedSpawnNextToOrDrop(effect, sourcePortal); //flash start effect
-                PredictedSpawnNextToOrDrop(effect, targetPortal);
-            }
-        }
-
-        ent.Comp.ActiveTeleportInfo = args.Msg.Mode switch //store teleportal info into the teleframe for safe keeping
-        {
-            TeleframeActivationMode.Send => new TeleframeActiveTeleportInfo(args.Msg.Mode, GetNetEntity(targetPortal), GetNetEntity(sourcePortal), args.Msg.User),
-            TeleframeActivationMode.Receive => new TeleframeActiveTeleportInfo(args.Msg.Mode, GetNetEntity(sourcePortal), GetNetEntity(targetPortal), args.Msg.User),
-            _ => throw new NotImplementedException()
-        };
-        Dirty(ent);
-
-        var sourceComp = EnsureComp<TeleframeTeleportalComponent>(sourcePortal); //make sure teleportal component is here to track interactions made with them
-        sourceComp.Teleframe = ent.Owner;
-        var targetComp = EnsureComp<TeleframeTeleportalComponent>(targetPortal);
-        targetComp.Teleframe = ent.Owner;
-
-        _adminLogger.Add(LogType.Teleport, $"{ToPrettyString(GetEntity(args.Msg.User))} initiated {ToPrettyString(ent.Owner)} from {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(sourcePortal).Coordinates)}) targeting {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(targetPortal).Coordinates)})");
-
-        _chargeRecharge.StartCharge(ent.Owner, null, args.Msg.User); //begin charging!
-    }
-
-    /// <summary>
-    /// Function that handles actual teleportation:
-    /// Get all entities in range, for each entity
-    /// If it doesn't have physics, skip
-    /// If it's anchored, skip
-    /// If it's on blacklist, skip
-    /// otherwise, teleport to target location, then scatter slightly
-    /// also adminlog
-    /// </summary>
-    /// <param name="ent">TeleframeComponent Entity</param>
-    [SubscribeLocalEvent]
-    private void OnTeleport(Entity<TeleframeComponent> ent, ref TeleframeTeleportBeginEvent args)
-    {
-        var tpFrom = GetEntity(args.TeleportInfo.From);
-        var tpTo = GetEntity(args.TeleportInfo.To);
-
-        var entities = _lookup.GetEntitiesInRange(tpFrom, ent.Comp.TeleportRadius, RangeFlags); //get everything in teleport radius range that isn't in a container
-        //getting from inside a container would result in teleporting organs outside of the body, or machine parts outside of machines, this is not good.
-
-        List<EntityUid> teleporting = new(entities.Count);
-        foreach (var ents in entities) //for each entity in list of detected entities
-        {
-            var tpEnt = Transform(ents); //get transform
-
-            if (tpEnt.Anchored) //if it's anchored, skip it. We don't want to be teleporting the Teleframe itself. Or the station's walls.
-                continue;
-
-            if (_whitelistSystem.IsWhitelistPass(ent.Comp.Blacklist, ents)) //if it's on the blacklist, skip it. Don't teleport things like the singularity.
-                continue;
-
-            teleporting.Add(ents); //add entity to list of teleported entities
-        }
-
-        var frameFinishEv = new TeleframeTeleportAllEvent(teleporting, args.TeleportInfo); //Raised on the teleframe just before everything is teleported
-        RaiseLocalEvent(ent.Owner, ref frameFinishEv);
-
-        foreach (var tp in teleporting) //actually teleport all listed entities
-        {
-            var tpEnt = Transform(tp); //get transform
-
-            var rand = new RobustRandom(); //generate a new RobustRandom object with its own seed the Client and Server can agree on
-            rand.SetSeed(SharedRandomExtensions.HashCodeCombine((int)_timing.CurTick.Value, GetNetEntity(tp).Id));
-
-            var scatterpos = new EntityCoordinates(tpTo, //make coords at target, scattered by X and Y values +/- scatter range.
-            2 * rand.NextFloat() * ent.Comp.TeleportScatterRange - ent.Comp.TeleportScatterRange,
-            2 * rand.NextFloat() * ent.Comp.TeleportScatterRange - ent.Comp.TeleportScatterRange);
-
-            Xform.SetCoordinates(tp, scatterpos); //set final position after scatter
-            Xform.AttachToGridOrMap(tp, tpEnt);
-
-            var tpEv = new TeleframeUserTeleportedEvent(ent.Owner, args.TeleportInfo); //raise teleport event on teleported entity so it knows it was just teleported
-            RaiseLocalEvent(tp, ref tpEv);
-        }
-
-        if (ent.Comp.TeleportFinishEffect != null)
-        {
-            foreach (var effect in ent.Comp.TeleportFinishEffect)
-            {
-                PredictedSpawnNextToOrDrop(effect, tpTo); //finish effects
-                PredictedSpawnNextToOrDrop(effect, tpFrom);
-            }
-        }
-
-        //clean up
-        _adminLogger.Add(LogType.Teleport, $"{ToPrettyString(ent.Owner)} has teleported {teleporting.Count} entities to {ToPrettyString(tpTo)} ({Xform.ToMapCoordinates(Transform(tpTo).Coordinates)}) to {ToPrettyString(tpFrom)} ({Xform.ToMapCoordinates(Transform(tpFrom).Coordinates)}).");
-        TeleportCleanup(ent);
-        Dirty(ent);
+        _chargeRecharge.StartCharge(ent.Owner, null, user); //begin charging!
     }
 
     #endregion
@@ -288,7 +166,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [SubscribeLocalEvent]
     public void OnStartTeleportCharge(Entity<TeleframeComponent> ent, ref StartChargingEvent args)
     {
-        if (_timing.ApplyingState)
+        if (Timing.ApplyingState)
             return;
 
         var (teleportSuccess, failReason) = CheckTeleportation(ent);
@@ -312,7 +190,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [SubscribeLocalEvent]
     public void OnEndTeleportCharge(Entity<TeleframeComponent> ent, ref EndChargingEvent args)
     {
-        if (_timing.ApplyingState)
+        if (Timing.ApplyingState || !Timing.IsFirstTimePredicted)
             return;
 
         if (args.Success == false) //if anything caused a fail during charging, cleanup
@@ -340,7 +218,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [SubscribeLocalEvent]
     public void OnEndTeleportRecharge(Entity<TeleframeComponent> ent, ref EndRechargingEvent args)
     {
-        if (_timing.ApplyingState)
+        if (Timing.ApplyingState)
             return;
 
         ent.Comp.ReadyToTeleport = true;
@@ -391,54 +269,16 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
                 return EntityUid.Invalid;
         }
     }
-
-    // these checks require information the client potentially doesn't know.
-    /// <summary>
-    /// Prevent teleportation if receive teleportal is not on a grid or inside a wall, send teleportal is allowed to be off grid so you can teleport from empty space but not to.
-    /// </summary>
-    /// <param name="teleportal">teleportal entity</param>
-    /// <returns></returns>
-    public (bool, string?) CheckTeleportal(EntityUid teleportal, bool allowCollision = false, bool allowGridless = false)
+    public virtual (bool, string?) CheckTeleportal(EntityUid teleportal, bool allowCollision = false, bool allowGridless = false)
     {
-        if (!Exists(teleportal) || Transform(teleportal).MapID == MapId.Nullspace) //does this entity exist and is not in nullspace
-            return (false, "teleport-fail-nolink");
-
-        if (!HasComp<TeleframeTeleportalComponent>(teleportal)) //does the teleportal have its tracking component
-            return (false, "teleport-fail-nolink");
-
-        if (Xform.GetGrid(teleportal) == null && allowGridless == false) //prevent portals off grids unless permitted
-            return (false, "teleport-fail-nogrid");
-
-        if (_physics.GetEntitiesIntersectingBody(teleportal, (int)CollisionGroup.Impassable).Count > 0 && allowCollision == false) //prevent collision with impassible objects unless permitted
-            return (false, "teleport-fail-collision");
-
-        return (true, null);
+        return (false, null);
     }
 
-    /// <summary>
-    /// Check teleframe has done its book-keeping and that it knows where it wants to go.
-    /// Then check teleportals to see if they're valid.
-    /// </summary>
-    /// <param name="ent">The teleframe</param>
-    /// <returns>validity , fail reason if there is one</returns>
-    public (bool, string?) CheckTeleportation(Entity<TeleframeComponent> ent)
+    public virtual (bool, string?) CheckTeleportation(Entity<TeleframeComponent> ent)
     {
-        if (_net.IsClient) //can't trust the client to know this, entities could be anywhere. Client can simply assume success and be told otherwise by the server.
-            return (true, null);
-
-        if (ent.Comp.ActiveTeleportInfo == null || ent.Comp.ActiveTeleportInfo is not { } teleInfo || !Exists(GetEntity(teleInfo.From)) || !Exists(GetEntity(teleInfo.To))) //is active teleport info null, is the teleport info empty, do either teleport entity not exist
-            return (false, "teleport-fail-nolink");
-        //check From teleportal
-        var (teleportSuccess, failReason) = CheckTeleportal(GetEntity(teleInfo.From), ent.Comp.AllowCollision, ent.Comp.AllowGridless ?? true);
-        if (teleportSuccess == false)
-            return (teleportSuccess, failReason);
-        //check To teleportal
-        (teleportSuccess, failReason) = CheckTeleportal(GetEntity(teleInfo.To), ent.Comp.AllowCollision, ent.Comp.AllowGridless ?? false);
-        if (teleportSuccess == false)
-            return (teleportSuccess, failReason);
-
-        return (true, null);
+        return (false, null);
     }
+
     #endregion
 }
 

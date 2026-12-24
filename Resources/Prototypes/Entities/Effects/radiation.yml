@@ -23,6 +23,13 @@
     color: "#169ee2"
 
 - type: entity
+  parent: RadiationPulseBlue
+  id: RadiationPulseBlueLong
+  components:
+  - type: TimedDespawn
+    lifetime: 4.5
+
+- type: entity
   parent: RadiationPulse
   id: RadiationPulseBlueFlash
   components:

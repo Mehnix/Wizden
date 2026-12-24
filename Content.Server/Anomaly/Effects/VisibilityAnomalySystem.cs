@@ -23,11 +23,15 @@ public sealed partial class VisibilityAnomalySystem : EntitySystem
         ent.Comp.Visible = true;
         if (TryComp(ent, out AnomalyPulsingComponent? anomComp))
             ent.Comp.HideTime = anomComp.EndTime;
+        Dirty(ent);
     }
 
     [SubscribeLocalEvent]
-    private void OnSupercrit(Entity<VisibilityAnomalyComponent> ent, ref AnomalySupercriticalEvent _)
+    private void OnSupercrit(Entity<VisibilityAnomalyComponent> ent, ref AnomalySeverityChangedEvent args)
     {
+        if (args.Severity < 1)
+            return;
+
         SetVisibility(ent, true);
         ent.Comp.Visible = true;
         ent.Comp.HideTime = null;

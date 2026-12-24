@@ -63,7 +63,7 @@ public abstract partial class AnomalySystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnTelechargeScan(Entity<AnomalyComponent> ent, ref TeleframeUserIncidentEvent _)
+    private void OnTelechargeScan(Entity<AnomalyComponent> ent, ref TelechargeScanEvent _)
     {
         DoAnomalyPulse(ent, ent.Comp);
     }

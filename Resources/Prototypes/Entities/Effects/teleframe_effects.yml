@@ -6,7 +6,7 @@
   components:
   - type: Sprite
     sprite: Structures/Specific/Anomalies/Cores/bluespace_core.rsi
-    scale: 2,2
+    scale: 1.5,1.5
     noRot: true
     layers:
     - state: core
@@ -98,11 +98,11 @@
     radius: 5
     softness: 1
     offset: "0, 0"
-#  - type: ScreechShockWave
-#    waveSpeed: 30
-#    fadeTime: 10
-#    downScale: 15
-#    waveStrength: 1.5
+  - type: ScreechShockWave
+    waveSpeed: 30
+    fadeTime: 10
+    downScale: 15
+    waveStrength: 1.5
 
 - type: entity
   id: TeleportFromEffect
@@ -133,6 +133,11 @@
     radius: 5
     softness: 1
     offset: "0, 0"
+  - type: ScreechShockWave
+    waveSpeed: 30
+    fadeTime: 10
+    downScale: 15
+    waveStrength: 1.5
 
 - type: entity
   id: TeleportToEffectQuiet

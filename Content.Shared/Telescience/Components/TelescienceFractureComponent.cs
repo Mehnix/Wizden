@@ -29,6 +29,12 @@ public sealed partial class TelescienceFractureComponent : Component
     [DataField]
     public float Gradiant = 2f;
 
+    /// <summary>
+    /// A prototype beam shot between telecharges and the fracture
+    /// </summary>
+    [DataField]
+    public EntProtoId LinkBeamProto = "AnomalyTechBeam";
+
     //##################################
 
     /// <summary>

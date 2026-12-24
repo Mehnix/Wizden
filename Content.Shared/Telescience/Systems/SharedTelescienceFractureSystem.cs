@@ -4,9 +4,8 @@ using Content.Shared.Anomaly.Components;
 using Content.Shared.Database;
 using Content.Shared.Telescience.Components;
 using Content.Shared.Telescience.Events;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-
-using Robust.Shared.Toolshed;
 
 namespace Content.Shared.Telescience.Systems;
 
@@ -46,12 +45,19 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
             ent.Comp.CurrentScience -= (int)scienceDamage;
             if (args.IncidentMult > 0) //high incident multipler, more science! (and more danger!)
                 scienceDamage *= args.IncidentMult;
-            Dirty(ent);
+
             var status = (float)(ent.Comp.CurrentScience / ent.Comp.MaxScience); //can be negative
             var scienceEv = new TelechargeAddScienceEvent((int)scienceDamage, status);
 
             RaiseLocalEvent(args.Telecharge, ref scienceEv); //send a science event back to the telecharge
         }
+        MakeBeam(ent, args.Telecharge, ent.Comp.LinkBeamProto);
+        Dirty(ent);
+    }
+
+    protected virtual void MakeBeam(EntityUid source, EntityUid target, EntProtoId proto)
+    {
+
     }
 
     /// <summary>
