@@ -1,6 +1,7 @@
 using Content.Shared.Telescience.Components;
 using Content.Shared.Telescience.Ui;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Telescience.Events;
 
@@ -31,33 +32,34 @@ public readonly record struct TeleframeInitiatedEvent(EntityUid Teleframe, Telef
 
 /// <summary>
 /// Event raised on the teleframe and any upgrade modules just before it begins teleporting
+/// If incidents are possible, threat level will be updated
 /// </summary>
 [ByRefEvent]
-public readonly record struct TeleframeTeleportBeginEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo);
+public record struct TeleframeTeleportBeginEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo, float Severity, ThreatLevel? Threat);
 
 /// <summary>
 /// Event raised on an entity that has been teleported by a teleframe
 /// </summary>
 [ByRefEvent]
-public readonly record struct TeleframeUserTeleportedEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo);
+public record struct TeleframeAttemptUserTeleportEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo, float Severity, ThreatLevel? Threat, bool Cancelled = false);
+
+/// <summary>
+/// Event raised on an entity that has been teleported by a teleframe
+/// </summary>
+[ByRefEvent]
+public readonly record struct TeleframeUserTeleportedEvent(EntityUid Teleframe, TeleframeActiveTeleportInfo TeleportInfo, float Severity, ThreatLevel? Threat);
 
 /// <summary>
 /// Event raised on the teleframe just before it teleports everything it can
 /// </summary>
 [ByRefEvent]
-public readonly record struct TeleframeTeleportAllEvent(List<EntityUid> Teleported, TeleframeActiveTeleportInfo TeleportInfo);
+public readonly record struct TeleframeTeleportedAllEvent(List<EntityUid> Teleported, TeleframeActiveTeleportInfo TeleportInfo, float Severity, ThreatLevel? Threat);
 
 /// <summary>
 /// Event raised on the teleframe and console when experiencing a teleport incident
 /// </summary>
 [ByRefEvent]
-public record struct TeleframeIncidentEvent(float Score, float IncidentMult);
-
-/// <summary>
-/// Event raised on entities that are to experience a teleport incident
-/// </summary>
-[ByRefEvent]
-public record struct TeleframeUserIncidentEvent(float Severity, float IncidentMult);
+public readonly record struct TeleframeIncidentEvent(EntProtoId Incident, EntityUid Teleportal, float Severity, ThreatLevel Threat);
 
 /// <summary>
 /// Event raised on the teleframe and upgrades when it has finished recharging and may be used again

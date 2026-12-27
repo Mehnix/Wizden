@@ -49,7 +49,7 @@ public sealed partial class TeleframeSystem : SharedTeleframeSystem
     ///<summary>
     /// Sends radio and/or IC messages as long as the parent device isn't emagged.
     /// </summary>
-    protected override void SendRadioMessage(Entity<TeleframeConsoleRadioComponent> ent, string message)
+    protected override void SendRadioMessage(Entity<TeleframeConsoleRadioComponent> ent, string message, bool speakIc = true, bool speakRadio = true)
     {
         //no speak if emagged
         if (_emag.CheckFlag(ent.Owner, EmagType.Interaction))

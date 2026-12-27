@@ -3,14 +3,13 @@ using Content.Shared.ChargeRecharge.Events;
 using Content.Shared.ChargeRecharge.Systems;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Emag.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Telescience.Components;
 using Content.Shared.Telescience.Events;
 using Content.Shared.Telescience.Ui;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Network;
 using System.Numerics;
@@ -24,15 +23,16 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [Dependency] private SharedChargeRechargeSystem _chargeRecharge = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPvsOverrideSystem _pvs = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedPvsOverrideSystem _pvs = default!;
     [Dependency] protected IGameTiming Timing = default!;
     protected const LookupFlags RangeFlags = LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries;
     public override void Initialize()
     {
         base.Initialize();
 
-        InitializeIncidents(); //TeleframeIncidentLiable stuff
+        //InitializeIncidents(); //TeleframeIncidentLiable stuff
         InitializeRelay(); //Talk between console and teleframe
         InitializeRadio(); //The console saying things over radio, mostly server.
         InitializeConsole(); //Teleframe Console specific stuff dealing with new links and PVS
@@ -64,7 +64,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     #region Teleportation
 
     /// <summary>
-    /// The initial setup function for teleporting
+    /// The initial setup function for teleporting raised on the console, will validate the client's checks then raise the initiation event on the server.
     /// No need to inform player of fails here as client has the same blockers that do so
     /// </summary>
     [SubscribeLocalEvent]
@@ -80,22 +80,11 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
         if (ent.Comp.MaxRange != null && args.Coords.Position.Length() > ent.Comp.MaxRange + Xform.GetMapCoordinates(ent).Position.Length())
             return; //if the teleframe's target is outside the maximum range, return
 
+        if (args.TargetEnt != NetEntity.Invalid && (!TryComp(GetEntity(args.TargetEnt), out TeleframeBeaconComponent? beaconComp) || beaconComp.ValidBeacon == false))
+            return; //if there is a target that is not a teleport beacon or is not valid
+
         var ev = new TeleframeInitiateEvent(args);
-        RaiseLocalEvent(teleEnt, ref ev);
-
-    }
-
-
-    /// <summary>
-    /// The spawning of the teleportals
-    /// Predictively spawn teleportals, if a target entity is known, spawn next to that
-    /// </summary>
-    /// <param name="ent">Teleframe Entity</param>
-    /// <param name="args">Initiate event containing Activation message, containing coordinates, teleportation mode (send/receive), and optionally a targetable entity</param>
-    /// <returns>true if succeeeding, false if failing</returns>
-    protected void StartCharge(Entity<TeleframeComponent> ent, NetEntity? user)
-    {
-        _chargeRecharge.StartCharge(ent.Owner, null, user); //begin charging!
+        RaiseLocalEvent(teleEnt, ref ev); //
     }
 
     #endregion
@@ -159,9 +148,17 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     #endregion
 
     #region Charge/Recharge
-    // Functions handling whether teleportation is successful are unreliable to predict, as teleportation can go anywhere.
+
     /// <summary>
-    /// When Teleport Charge starts, check teleframe and teleportals have initialised correctly
+    /// Begin Teleframe Charging
+    /// </summary>
+    protected void StartCharge(Entity<TeleframeComponent> ent, NetEntity? user)
+    {
+        _chargeRecharge.StartCharge(ent.Owner, null, user); //begin charging!
+    }
+
+    /// <summary>
+    /// When Teleport Charge starts, check teleframe and teleportals have initialised correctly.
     /// </summary>
     [SubscribeLocalEvent]
     public void OnStartTeleportCharge(Entity<TeleframeComponent> ent, ref StartChargingEvent args)
@@ -169,8 +166,9 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
         if (Timing.ApplyingState)
             return;
 
+        //start of charge wellness check on the teleframe, if not good, just end the charge immediately.
         var (teleportSuccess, failReason) = CheckTeleportation(ent);
-        if (teleportSuccess == false) //start of charge wellness check on the teleframe, if not good, just end the charge immediately
+        if (teleportSuccess == false)
         {
             _chargeRecharge.EndCharge(ent.Owner, false, failReason);
         }
@@ -185,35 +183,35 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     }
 
     /// <summary>
-    /// When Teleport Charge completes, check whether Teleportation is allowed
+    /// When Teleport Charge completes, check whether Teleportation is allowed.
     /// </summary>
     [SubscribeLocalEvent]
     public void OnEndTeleportCharge(Entity<TeleframeComponent> ent, ref EndChargingEvent args)
     {
-        if (Timing.ApplyingState || !Timing.IsFirstTimePredicted)
+        if (Timing.ApplyingState)
             return;
 
-        if (args.Success == false) //if anything caused a fail during charging, cleanup
+        if (args.Success == false) //if anything caused a fail during charging, cleanup.
         {
             TeleportFail(ent, args.FailReason);
         }
         else
         {
             var (teleportSuccess, failReason) = CheckTeleportation(ent);
-            if (teleportSuccess == false) //end of charge wellness check on the teleframe
+            if (teleportSuccess == false) //end of charge wellness check on the teleframe.
             {
                 TeleportFail(ent, failReason);
             }
             else
-            {
-                var ev = new TeleframeTeleportBeginEvent(ent.Owner, ent.Comp.ActiveTeleportInfo!.Value);
+            {   //severity and threat level default to zero/null. If the teleframe is incident liable it will update these prior to teleportation.
+                var ev = new TeleframeTeleportBeginEvent(ent.Owner, ent.Comp.ActiveTeleportInfo!.Value, 0f, null);
                 RaiseLocalEvent(ent, ref ev);
             }
         }
     }
 
     /// <summary>
-    /// Recharge is done, indicate this to player at console
+    /// Recharge is done, indicate this to player at console.
     /// </summary>
     [SubscribeLocalEvent]
     public void OnEndTeleportRecharge(Entity<TeleframeComponent> ent, ref EndRechargingEvent args)
@@ -230,10 +228,9 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     }
     #endregion
 
-
     #region Other Helpers
     /// <summary>
-    /// Gets the Teleportal at the teleframe's target
+    /// Gets the Teleportal at the teleframe's target.
     /// </summary>
     public EntityUid GetTeleportalTarget(TeleframeActiveTeleportInfo teleInfo)
     {
@@ -262,21 +259,21 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
         switch (teleInfo.Mode)
         {
             case TeleframeActivationMode.Send:
-                return GetEntity(teleInfo.To);
-            case TeleframeActivationMode.Receive:
                 return GetEntity(teleInfo.From);
+            case TeleframeActivationMode.Receive:
+                return GetEntity(teleInfo.To);
             default:
                 return EntityUid.Invalid;
         }
     }
     public virtual (bool, string?) CheckTeleportal(EntityUid teleportal, bool allowCollision = false, bool allowGridless = false)
     {
-        return (false, null);
+        return (true, null);
     }
 
     public virtual (bool, string?) CheckTeleportation(Entity<TeleframeComponent> ent)
     {
-        return (false, null);
+        return (true, null); //let the client assume true
     }
 
     #endregion

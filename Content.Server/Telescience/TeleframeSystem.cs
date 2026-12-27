@@ -1,7 +1,5 @@
 using Content.Shared.Administration.Logs;
 using Content.Shared.ChargeRecharge.Components;
-using Content.Shared.ChargeRecharge.Events;
-using Content.Shared.ChargeRecharge.Systems;
 using Content.Shared.Database;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Telescience;
@@ -13,7 +11,6 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
-using Robust.Shared.GameObjects;
 
 namespace Content.Server.Telescience;
 
@@ -74,7 +71,7 @@ public sealed partial class TeleframeSystem : SharedTeleframeSystem
         var targetComp = EnsureComp<TeleframeTeleportalComponent>(targetPortal);
         targetComp.Teleframe = ent.Owner;
 
-        _adminLogger.Add(LogType.Teleport, $"{ToPrettyString(GetEntity(args.Msg.User))} initiated {ToPrettyString(ent.Owner)} from {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(sourcePortal).Coordinates)}) targeting {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(targetPortal).Coordinates)})");
+        _adminLogger.Add(LogType.Teleport, LogImpact.Medium, $"{ToPrettyString(GetEntity(args.Msg.User))} initiated {ToPrettyString(ent.Owner)} from {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(sourcePortal).Coordinates)}) targeting {ToPrettyString(targetPortal)} ({Xform.ToMapCoordinates(Transform(targetPortal).Coordinates)})");
 
         StartCharge(ent, args.Msg.User);
     }
@@ -95,43 +92,44 @@ public sealed partial class TeleframeSystem : SharedTeleframeSystem
         var tpFrom = GetEntity(args.TeleportInfo.From);
         var tpTo = GetEntity(args.TeleportInfo.To);
 
+        var rand = new RobustRandom(); //generate a new RobustRandom object with its own seed the Client and Server can agree on
+        rand.SetSeed(SharedRandomExtensions.HashCodeCombine((int)Timing.CurTick.Value, GetNetEntity(ent).Id));
+
         var entities = _lookup.GetEntitiesInRange(tpFrom, ent.Comp.TeleportRadius, RangeFlags); //get everything in teleport radius range that isn't in a container
         //getting from inside a container would result in teleporting organs outside of the body, or machine parts outside of machines, this is not good.
 
         List<EntityUid> teleporting = new(entities.Count);
-        foreach (var ents in entities) //for each entity in list of detected entities
+        foreach (var tp in entities) //for each entity in list of detected entities
         {
-            var tpEnt = Transform(ents); //get transform
+            var tpEnt = Transform(tp); //get transform
 
             if (tpEnt.Anchored) //if it's anchored, skip it. We don't want to be teleporting the Teleframe itself. Or the station's walls.
                 continue;
 
-            if (_whitelist.IsWhitelistPass(ent.Comp.Blacklist, ents)) //if it's on the blacklist, skip it. Don't teleport things like the singularity.
+            if (_whitelist.IsWhitelistPass(ent.Comp.Blacklist, tp)) //if it's on the blacklist, skip it. Don't teleport things like the singularity.
                 continue;
 
-            teleporting.Add(ents); //add entity to list of teleported entities
-        }
+            var tpAttemptEv = new TeleframeAttemptUserTeleportEvent(ent.Owner, args.TeleportInfo, args.Severity, args.Threat); //raise teleport event on teleported entity so it knows it was just teleported
+            RaiseLocalEvent(tp, ref tpAttemptEv);
 
-        var frameFinishEv = new TeleframeTeleportAllEvent(teleporting, args.TeleportInfo); //Raised on the teleframe just before everything is teleported
-        RaiseLocalEvent(ent.Owner, ref frameFinishEv);
-
-        foreach (var tp in teleporting) //actually teleport all listed entities
-        {
-            var tpEnt = Transform(tp); //get transform
-
-            var rand = new RobustRandom(); //generate a new RobustRandom object with its own seed the Client and Server can agree on
-            rand.SetSeed(SharedRandomExtensions.HashCodeCombine((int)Timing.CurTick.Value, GetNetEntity(tp).Id));
+            if (tpAttemptEv.Cancelled) //if the user cancels their own teleportation through some other method
+                continue;
 
             var scatterpos = new EntityCoordinates(tpTo, //make coords at target, scattered by X and Y values +/- scatter range.
             2 * rand.NextFloat() * ent.Comp.TeleportScatterRange - ent.Comp.TeleportScatterRange,
             2 * rand.NextFloat() * ent.Comp.TeleportScatterRange - ent.Comp.TeleportScatterRange);
 
             Xform.SetCoordinates(tp, scatterpos); //set final position after scatter
-            Xform.AttachToGridOrMap(tp, tpEnt);
+            Xform.AttachToGridOrMap(tp, tpEnt); //in case we swap grids
 
-            var tpEv = new TeleframeUserTeleportedEvent(ent.Owner, args.TeleportInfo); //raise teleport event on teleported entity so it knows it was just teleported
+            teleporting.Add(tp); //add entity to list of teleported entities
+
+            var tpEv = new TeleframeUserTeleportedEvent(ent.Owner, args.TeleportInfo, args.Severity, args.Threat); //raise teleport event on teleported entity so it knows it was just teleported
             RaiseLocalEvent(tp, ref tpEv);
         }
+
+        var frameFinishEv = new TeleframeTeleportedAllEvent(teleporting, args.TeleportInfo, args.Severity, args.Threat); //Raised on the teleframe just after everything is teleported
+        RaiseLocalEvent(ent.Owner, ref frameFinishEv);
 
         if (ent.Comp.TeleportFinishEffect != null)
         {
@@ -143,7 +141,7 @@ public sealed partial class TeleframeSystem : SharedTeleframeSystem
         }
 
         //clean up
-        _adminLogger.Add(LogType.Teleport, $"{ToPrettyString(ent.Owner)} has teleported {teleporting.Count} entities to {ToPrettyString(tpTo)} ({Xform.ToMapCoordinates(Transform(tpTo).Coordinates)}) to {ToPrettyString(tpFrom)} ({Xform.ToMapCoordinates(Transform(tpFrom).Coordinates)}).");
+        _adminLogger.Add(LogType.Teleport, LogImpact.Medium, $"{ToPrettyString(ent.Owner)} has teleported {teleporting.Count} entities to {ToPrettyString(tpTo)} ({Xform.ToMapCoordinates(Transform(tpTo).Coordinates)}) to {ToPrettyString(tpFrom)} ({Xform.ToMapCoordinates(Transform(tpFrom).Coordinates)}).");
         TeleportCleanup(ent);
     }
 

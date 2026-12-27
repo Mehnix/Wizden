@@ -1401,7 +1401,7 @@
       CableHV: 5
       Manipulator: 5
       Glass: 1
-    tagRequirements:
+    componentRequirements:
       AnomalyCore: #accepts any anomaly core, inert or active
         amount: 1
         defaultPrototype: AnomalyCoreBluespaceInert

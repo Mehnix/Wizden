@@ -4,6 +4,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Telescience.Components;
 
+/// <summary>
+/// Lets the Teleframe Console speak in-character (if there is a SpeechComponent) and speak on the radio (if there is an ActiveRadioComponent)
+/// </summary>
+
 [RegisterComponent, NetworkedComponent]
 public sealed partial class TeleframeConsoleRadioComponent : Component
 {
@@ -14,5 +18,5 @@ public sealed partial class TeleframeConsoleRadioComponent : Component
     public ProtoId<RadioChannelPrototype>? AnnouncementChannel;
 
     [DataField]
-    public bool SpeakIc;
+    public bool SpeakIc = true;
 }

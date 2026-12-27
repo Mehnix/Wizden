@@ -61,14 +61,10 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
         }
         else //if at least one in range, scan it
         {
-            var incidentMult = 0f; //initialise incident mult. Only stays zero if teleframe isn't capable of incidents (admeme only)
-            if (TryComp<TeleframeIncidentLiableComponent>(args.Teleframe, out var teleComp)) //if the teleframe that sent the telecharge is incident liable, update incident multiplier
-                incidentMult = teleComp.IncidentMultiplier;
-
             foreach (var target in inScanRange) //for each scanned target
             {
                 _physics.TryGetDistance(target, ent, out var distance); //distance between telecharge and target
-                var scanEv = new TelechargeScanEvent(ent.Owner, distance, incidentMult);
+                var scanEv = new TelechargeScanEvent(ent.Owner, distance, args.Severity);
                 RaiseLocalEvent(target, ref scanEv); //send a scan event, they can then send back how much science the telecharge gets.
             }
             //telecharge-range-scan = [num] Distortion reactions detected within [range] metres, closest [distance] metres away. Data collected for retrieval.
@@ -77,25 +73,6 @@ public abstract partial class SharedTelechargeSystem : EntitySystem
             Dirty(ent);
         }
 
-    }
-
-    /// <summary>
-    /// On a teleport incident send a custom event to whitelisted elements in scanning range so they can do something.
-    /// </summary>
-    [SubscribeLocalEvent]
-    private void OnIncident(Entity<TelechargeComponent> ent, ref TeleframeUserIncidentEvent args)
-    {
-        if (_lookup.GetEntitiesInRange<TelechargeRechargingComponent>(Transform(ent).Coordinates, ent.Comp.Range, RangeFlags).Count > 0) //if detecting any recharging telecharges, stop now.
-            return;
-
-        var inScanRange = _lookup.GetEntitiesInRange<TelescienceFractureComponent>(Transform(ent).Coordinates, ent.Comp.ScanRange, RangeFlags);
-        if (inScanRange != null)
-        {
-            foreach (var target in inScanRange) //for each scanned target
-            {
-                RaiseLocalEvent(target, ref args); //send an incident event, just a copy of the TeleframeUserIncidentEvent
-            }
-        }
     }
 
     /// <summary>

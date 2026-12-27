@@ -4,7 +4,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared.Telescience.Components;
 
 /// <summary>
-/// Main component for Telescience Distortions
+/// Main component for Telescience Reality Fractures
 /// Usually invisible entities that produce minor effects that could be construed as space madness. Teleport a telecharge next to them to get science.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
@@ -48,10 +48,4 @@ public sealed partial class TelescienceFractureComponent : Component
     /// </summary>
     [ViewVariables, AutoNetworkedField]
     public int CurrentScience = 1000;
-
-    /// <summary>
-    /// How much extra damage the next scan will deal, modified by incidents.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float DamageMult = 1f;
 }

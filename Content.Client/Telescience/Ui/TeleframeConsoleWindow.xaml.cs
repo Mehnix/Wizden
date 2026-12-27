@@ -159,7 +159,7 @@ public sealed partial class TeleframeConsoleWindow : FancyWindow
             if (!_entMan.TryGetEntity(beacon.TelePoint, out var beaconEnt))
                 continue;
 
-            if (!_entMan.TryGetComponent<TeleframeBeaconComponent>(beaconEnt, out var beaconComp))
+            if (!_entMan.TryGetComponent<TeleframeBeaconComponent>(beaconEnt, out var beaconComp) || beaconComp.ValidBeacon == false)
                 continue;
 
             if (beaconComp.ValidBeacon)

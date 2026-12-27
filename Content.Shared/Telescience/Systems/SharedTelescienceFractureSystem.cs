@@ -20,7 +20,6 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<TelescienceFractureComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<TelescienceFractureComponent, TelechargeScanEvent>(OnScanned);
-        SubscribeLocalEvent<TelescienceFractureComponent, TeleframeUserIncidentEvent>(OnScanIncident);
     }
 
     private void OnStartup(Entity<TelescienceFractureComponent> ent, ref ComponentStartup args)
@@ -37,13 +36,12 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
     /// <param name="args"></param>
     private void OnScanned(Entity<TelescienceFractureComponent> ent, ref TelechargeScanEvent args)
     {
-        var damage = DoScanDamage(ent, args.Distance, ent.Comp.DamageMult);
-        ent.Comp.DamageMult = 1;
+        var damage = DoScanDamage(ent, args.Distance);
         if (HasComp<TelechargeComponent>(args.Telecharge))
         {
-            var scienceDamage = (damage * ent.Comp.MaxScience);
+            var scienceDamage = damage * ent.Comp.MaxScience;
             ent.Comp.CurrentScience -= (int)scienceDamage;
-            if (args.IncidentMult > 0) //high incident multipler, more science! (and more danger!)
+            if (args.IncidentMult > 1) //high incident multipler, more science! (and more danger!)
                 scienceDamage *= args.IncidentMult;
 
             var status = (float)(ent.Comp.CurrentScience / ent.Comp.MaxScience); //can be negative
@@ -61,24 +59,15 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
     }
 
     /// <summary>
-    /// Amplify the next scan event
-    /// </summary>
-    private void OnScanIncident(Entity<TelescienceFractureComponent> ent, ref TeleframeUserIncidentEvent args)
-    {
-        ent.Comp.DamageMult = 1 + args.Severity;
-        Dirty(ent);
-    }
-
-    /// <summary>
     /// Deal damage, increase severity and pulse if not going supercritical
     /// </summary>
     /// <param name="ent">The Fracture</param>
     /// <param name="distance">Distance from the fracture</param>
     /// <param name="multiplier">Incident Multiplier</param>
     /// <returns></returns>
-    private float DoScanDamage(Entity<TelescienceFractureComponent> ent, float distance, float multiplier)
+    private float DoScanDamage(Entity<TelescienceFractureComponent> ent, float distance)
     {
-        var damage = multiplier * ent.Comp.Gradiant / (ent.Comp.Gradiant + distance);
+        var damage = ent.Comp.Gradiant / (ent.Comp.Gradiant + distance);
         if (TryComp<AnomalyComponent>(ent, out var anomComp))
         {
             _adminLogger.Add(LogType.Anomaly, $"Dealt {damage} severity damage to {ToPrettyString(ent.Owner)}");

@@ -6,6 +6,10 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.Telescience.Components;
 
+/// <summary>
+/// Component for the Teleframe Console, responsible for activating the Teleframe
+/// Needs its ActiveUI
+/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class TeleframeConsoleComponent : Component
 {

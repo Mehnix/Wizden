@@ -7,9 +7,9 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Telescience.Components;
 
 /// <summary>
-/// finds <see cref="BluespaceDistortionComponent"=> in range
+/// finds <see cref="TelescienceFractureComponent"=> in range
 /// if in scanning range, take some of distortion's stored science
-/// if suffering an incident, tell distortion and it flickers
+/// if suffering an incident, tell distortion and it pulses
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class TelechargeComponent : Component

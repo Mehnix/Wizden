@@ -82,7 +82,7 @@ public abstract partial class SharedChargeRechargeSystem : EntitySystem
 
         UpdateAppearance(uid);
 
-        if (TryComp<ChargeRechargeComponent>(uid, out var charReComp) && charReComp.ImmediateRecharge == true)
+        if (TryComp<ChargeRechargeComponent>(uid, out var charReComp) && charReComp.ImmediateRecharge == true && success == true)
             StartRecharge(uid, null, user);
     }
 
@@ -91,7 +91,7 @@ public abstract partial class SharedChargeRechargeSystem : EntitySystem
     /// </summary>
     public void StartRecharge(EntityUid uid, TimeSpan? rechargeTime = null, NetEntity? user = null)
     {
-        if (HasComp<ChargingComponent>(uid)) //end charge if recharge starts
+        if (HasComp<ChargingComponent>(uid) || TerminatingOrDeleted(uid)) //end charge if recharge starts
         {
             EndCharge(uid, false, "charge-fail-halted", user);
             return;

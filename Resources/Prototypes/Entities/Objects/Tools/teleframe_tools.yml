@@ -140,14 +140,14 @@
 
 - type: entity
   name: handheld teleframe
-  parent: [BaseHandheldComputer, BaseCentcommContraband]
+  parent: [BaseHandheldComputer, BaseTeleframe, BaseCentcommContraband]
   id: HandHeldTeleframe
   suffix: Admeme
   description: A miniaturised teleframe for the highest of Central Command. A key to practically anywhere.
   components:
   - type: Item
     sprite: Objects/Devices/signaller.rsi
-    size: Normal
+    size: Small
   - type: Sprite
     sprite: Objects/Devices/signaller.rsi
     state: advanced
@@ -157,19 +157,17 @@
     maxRange: 50000
   - type: TeleframeConsoleRadio
     announcementChannel: CentCom
-    speakIc: false
+    speakIc: true
   - type: ActivatableUI
     key: enum.TeleframeConsoleUiKey.Key
-    inHandsOnly: true
     singleUser: true
+    requireActiveHand: false
   - type: UserInterface
     interfaces:
       enum.TeleframeConsoleUiKey.Key:
         type: TeleframeConsoleBoundUserInterface
   - type: Speech
     speechVerb: Robotic
-  - type: StaticPrice
-    price: 20000
   - type: ActiveRadio
     channels:
     - CentCom
@@ -178,10 +176,23 @@
     teleportScatterRange: 0.25
     teleportRadius: 0.45
     teleportFinishEffect: [RadiationPulseBlueFlash]
-    teleportFailEffect: [RadiationPulseBlue]
+    teleportFailEffect: [RadiationPulseRedFlash]
+  - type: TeleframeIncidentLiable
+    incidentSeverityMinimum:
+      Minor: 0
   - type: ChargeRecharge
-    chargeDuration: 3
+    chargeDuration: 1
     rechargeDuration: 1
+  - type: GenericVisualizer
+    visuals:
+      enum.ChargeRechargeVisuals.VisualState:
+        ChargeRechargeVisualState:
+          On:         { state: advanced, visible: true }
+          Charging:   { state: advanced, visible: true }
+          Recharging: { state: advanced, visible: true }
+          Off:        { state: advanced, visible: true }
+  - type: StaticPrice
+    price: 20000
 
 - type: entity
   name: bluespace depth charge

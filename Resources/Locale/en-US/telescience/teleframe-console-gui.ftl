@@ -42,4 +42,9 @@ teleport-fail-boom = CATASTROPHIC ERROR
 
 teleport-console-access-denied = Access Denied
 
+teleport-incident = Teleport Incident Detected, type: {$reason}, Threat Level: {$threat}
+
+
+
+
 

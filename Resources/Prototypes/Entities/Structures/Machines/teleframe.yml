@@ -108,7 +108,7 @@
       Send: TeleportFromEffect
       Receive: TeleportToEffect
   - type: TeleframeIncidentLiable
-    incidentChance: 0.15
+    incidentChance: 1
   - type: ChargeRecharge
     chargeDuration: 5
     rechargeDuration: 20

@@ -10,7 +10,10 @@ namespace Content.Shared.Telescience.Components;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class TeleframeBeaconComponent : Component
 {
-    [DataField("soundLink"), AutoNetworkedField]
+    /// <summary>
+    /// The sound played on linking
+    /// </summary>
+    [DataField, AutoNetworkedField]
     public SoundSpecifier? LinkSound = new SoundPathSpecifier("/Audio/Items/beep.ogg");
 
     /// <summary>

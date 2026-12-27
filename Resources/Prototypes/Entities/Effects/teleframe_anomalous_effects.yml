@@ -1,0 +1,60 @@
+- type: entityTable
+  id: AnomalousEffectMinorTable
+  table: !type:GroupSelector
+    children:
+    - id: AEPlasmaGas
+    - id: AETritiumGas
+    - id: AEFrezonGas
+
+- type: entity
+  parent: BaseXenoArtifactEffect
+  id: BaseAE
+  description: Anomalous Effect
+  abstract: true
+  categories: [HideSpawnMenu] # these don't despawn themselves
+  components:
+  - type: AnomalousEffect
+
+- type: entity
+  parent: BaseAE
+  id: BaseAETrigger
+  abstract: true
+  components:
+  - type: EntityEffectOnTrigger
+    keysIn: [anomEffect]
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEPlasmaGas
+  name: gas emission
+  description: Emits Plasma
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:CreateGas
+      gas: Plasma
+      moles: 100
+
+- type: entity
+  parent: BaseAETrigger
+  id: AETritiumGas
+  name: gas emission
+  description: Emits Plasma
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:CreateGas
+      gas: Tritium
+      moles: 100
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEFrezonGas
+  name: gas emission
+  description: Emits Plasma
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:CreateGas
+      gas: Frezon
+      moles: 100

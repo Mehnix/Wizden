@@ -75,6 +75,9 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     private void OnReady(Entity<TeleframeConsoleComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeReadyEvent> args)
     {
         Log.Debug($"{ToPrettyString(GetEntity(args.Args.User))}");
+        if (!Timing.IsFirstTimePredicted)
+            return;
+
         _audio.PlayPredicted(ent.Comp.TeleportRechargedSound, ent.Owner, ent.Owner);
     }
 
@@ -86,7 +89,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnIncident(Entity<TeleframeConsoleComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeIncidentEvent> args)
     {
-        // Something Something just a week away
+        // shrug
     }
 
     #endregion
@@ -111,6 +114,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// on opening UI add beacons to pvs override list so client can see them outside of view range
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnUiOpen(Entity<TeleframeConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
         if (!Timing.IsFirstTimePredicted) //prevent it getting spammed
@@ -139,6 +143,7 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     /// <summary>
     /// on closing UI remove beacons from pvs list again
     /// </summary>
+    [SubscribeLocalEvent]
     private void OnUiClosed(Entity<TeleframeConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
         if (Timing.IsFirstTimePredicted) //prevent it getting spammed

@@ -82,7 +82,7 @@ public sealed partial class TeleframeComponent : Component
     /// Can be null if not linked.
     /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public EntityUid? LinkedConsole;
+    public EntityUid? LinkedConsole; //to-do: should be a list to accomodate multiple linked consoles
 
     /// <summary>
     /// Marker, is Teleframe ready to teleport again?
