@@ -1,6 +1,7 @@
 using Content.Shared.EntityTable;
 using Robust.Shared.Prototypes;
 using Robust.Shared.GameStates;
+using Content.Shared.Destructible.Thresholds;
 
 namespace Content.Shared.Telescience.Components;
 
@@ -12,16 +13,16 @@ namespace Content.Shared.Telescience.Components;
 public sealed partial class TelescienceFractureComponent : Component
 {
     /// <summary>
-    /// Maximum amount of HP (science points) that can rolled for
+    /// Min/Max amount of HP (science points) that can rolled for
     /// </summary>
     [DataField]
-    public int MaxScienceRoll = 30000;
+    public MinMax ScienceAmount = new(3, 5);
 
     /// <summary>
-    /// Minimum amount of HP (science points) that can be rolled for
+    /// Min/Max amount of HP (science points) that can rolled for
     /// </summary>
     [DataField]
-    public int MinScienceRoll = 10000;
+    public MinMax EffectAmount = new(3, 5);
 
     /// <summary>
     /// science points gradiant, damage = Multiplier * Gradiant/(Distance+Gradiant)
@@ -39,14 +40,32 @@ public sealed partial class TelescienceFractureComponent : Component
     //##################################
 
     /// <summary>
-    /// The distortion's maximum extractable science
+    /// The fracture's maximum extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
     public int MaxScience = 10000;
 
     /// <summary>
-    /// The distortion's current extractable science
+    /// The fracture's current extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
     public int CurrentScience = 10000;
+
+    /// <summary>
+    /// The fracture's Severity.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public float AverageSeverity = 0;
+
+    /// <summary>
+    /// Bonus Severity from a Telecharge Scan
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public float BonusSeverity = 0;
+
+    /// <summary>
+    /// Storage DataField for Anomalous Effect Entities (and their Threat Levels for logging)
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public Dictionary<EntityUid, ThreatLevel> AnomEnts = new();
 }

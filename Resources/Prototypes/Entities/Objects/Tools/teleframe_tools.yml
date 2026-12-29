@@ -273,8 +273,15 @@
   - type: Visibility
     layer: 2 #ghost vis layer
   - type: TelescienceFracture
-    minHealthRoll: 15000
-    maxHealthRoll: 30000
+    scienceAmount:
+      min: 15000
+      max: 30000
+  - type: AnomalousEffectManager
+    severityThreatMinimum:
+      Minor: 0 #always has minor effects, or it would have nothing at all.
+      Moderate: 1.25
+      Major: 2.5
+      Malefic: 4
   - type: Anomaly
     pulseVariation: 0
     healthChangePerSecond: -0.025

@@ -22,4 +22,10 @@ public sealed partial class VisibilityAnomalyComponent : Component
     [DataField("endTime", customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField]
     [AutoPausedField]
     public TimeSpan? HideTime;
+
+    /// <summary>
+    /// Whether the anomaly becomes visible on pulsing
+    /// </summary>
+    [DataField]
+    public bool VisiblePulse = false;
 }

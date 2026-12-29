@@ -62,23 +62,20 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
         var roll = rand.NextFloat();
 
         var incidentEnt = EntityUid.Invalid;
-        if (roll < ent.Comp.IncidentTarget) //choose whether incident occurs at target or source
-        {
-            var target = _teleframe.GetTeleportalTarget(args.TeleportInfo);
-            if (target != EntityUid.Invalid)
-                incidentEnt = GetIncident(ent.Owner, args.Threat.Value, target);
-            if (incidentEnt != EntityUid.Invalid)
-                DoIncident(ent.Owner, incidentEnt, args.Severity, args.Threat.Value, target);
-        }
-        else
-        {
-            var source = _teleframe.GetTeleportalSource(args.TeleportInfo);
-            if (source != EntityUid.Invalid)
-                incidentEnt = GetIncident(ent.Owner, args.Threat.Value, source);
-            if (incidentEnt != EntityUid.Invalid)
-                DoIncident(ent.Owner, incidentEnt, args.Severity, args.Threat.Value, source);
-        }
+        var parent = roll < ent.Comp.IncidentTarget ? _teleframe.GetTeleportalTarget(args.TeleportInfo) : _teleframe.GetTeleportalSource(args.TeleportInfo);
 
+        if (parent != EntityUid.Invalid)
+            return;
+
+        incidentEnt = GetIncident(ent.Owner, args.Threat.Value, parent);
+
+        if (incidentEnt != EntityUid.Invalid)
+            return;
+
+        DoIncident(ent.Owner, incidentEnt, args.Threat.Value, parent);
+
+        var ev = new TeleframeIncidentEvent(MetaData(incidentEnt).EntityPrototype!.ID, parent, args.Severity, args.Threat.Value);
+        RaiseLocalEvent(ent.Owner, ref ev);
     }
 
     /// <summary>
@@ -98,7 +95,7 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
             return;
         var incidentEnt = GetIncident(ent.Owner, threatLevel.Value, target);
         if (incidentEnt != EntityUid.Invalid)
-            DoIncident(ent.Owner, incidentEnt, severity.Value, threatLevel.Value, target);
+            DoIncident(ent.Owner, incidentEnt, threatLevel.Value, target);
     }
 
     /// <summary>
@@ -115,6 +112,8 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
 
         args.Handled = true;
     }
+
+    #region Helper Functions
 
     /// <summary>
     /// Decide incident severity and threat level
@@ -151,7 +150,7 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
     /// <param name="ent">The master entity doing the initiating process (a teleframe or fracture)</param>
     /// <param name="incidentThreat">The incident ThreatLevel used for picking a random table</param>
     /// <param name="parent">The parent that has the container for the incident. If null the parent will be the master entity</param>
-    private EntityUid GetIncident(Entity<AnomalousEffectManagerComponent?> ent, ThreatLevel incidentThreat, EntityUid? parent = null)
+    public EntityUid GetIncident(Entity<AnomalousEffectManagerComponent?> ent, ThreatLevel incidentThreat, EntityUid? parent = null)
     {
         if (!Resolve(ent, ref ent.Comp, true))
             return EntityUid.Invalid;
@@ -182,17 +181,14 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
     /// <param name="severity">The severity of the incident (logging/event purposes)</param>
     /// <param name="incidentThreat">The threat level of the incident (logging/event purposes)</param>
     /// <param name="parent">The parent that has the container for the incident, either a teleportal or the master entity (logging/event purposes)</param>
-    private void DoIncident(Entity<AnomalousEffectManagerComponent?> ent, EntityUid incidentEnt, float severity, ThreatLevel incidentThreat, EntityUid? parent = null)
+    public void DoIncident(Entity<AnomalousEffectManagerComponent?> ent, EntityUid incidentEnt, ThreatLevel incidentThreat, EntityUid? parent = null)
     {
         if (!Resolve(ent, ref ent.Comp, true))
             return;
 
         _trigger.Trigger(incidentEnt, key: ent.Comp.TriggerKey); //trigger the incident effect
 
-        var ev = new TeleframeIncidentEvent(MetaData(incidentEnt).EntityPrototype!.ID, parent ?? ent.Owner, severity, incidentThreat);
-        RaiseLocalEvent(ent.Owner, ref ev);
-
-        _adminLogger.Add(LogType.Anomaly, GetThreatLevelImpact(incidentThreat), $"{ToPrettyString(ent.Owner)} has spawned a {incidentThreat} anomalous incident ({ToPrettyString(incidentEnt)}) at {Transform(parent ?? ent.Owner).Coordinates}");
+        _adminLogger.Add(LogType.Anomaly, GetThreatLevelImpact(incidentThreat), $"{ToPrettyString(ent.Owner)} triggered an {incidentThreat} anomalous incident ({ToPrettyString(incidentEnt)}) at {Transform(parent ?? ent.Owner).Coordinates}");
     }
 
     /// <summary>
@@ -211,4 +207,5 @@ public abstract partial class SharedAnomalousEffectSystem : EntitySystem
 
         return impact;
     }
+    #endregion
 }

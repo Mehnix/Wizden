@@ -92,7 +92,7 @@ book-text-telescience = [head=3]Miniaturised Anomaly Core Manipulation Technolog
     Supported jointly by:
 
     - NanoTrasen Special Technologies Initiative
-    - Cybersun Independent Research and Development Fund
+    - SolGov Independent Research and Development Fund
 
     Acknowledgements: W. Sparks, R. Roachson, G. Riley
 
