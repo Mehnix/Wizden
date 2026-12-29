@@ -20,8 +20,8 @@ public sealed partial class TeleframeComponent : Component
     [DataField, ViewVariables]
     public Dictionary<TeleframeActivationMode, EntProtoId?> TeleportModeEffects = new()
     {
-        { TeleframeActivationMode.Send, "TeleportFromEffect" },
-        { TeleframeActivationMode.Receive, "TeleportToEffect" }
+        [TeleframeActivationMode.Send] = "TeleportFromEffect",
+        [TeleframeActivationMode.Receive] = "TeleportToEffect",
     };
 
     /// <summary>

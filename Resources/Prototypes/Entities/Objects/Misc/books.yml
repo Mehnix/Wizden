@@ -513,3 +513,45 @@
       color: gold
   - type: Paper
     content: book-text-atmos-vents
+
+- type: entity
+  parent: BaseGuidebook
+  id: BookTelescience
+  name: introduction to telescience
+  description: A hard-backed textbook on how to avoid the teleframe turning you into a pile of meat in the pursuit of science.
+  components:
+  - type: Sprite
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#542485"
+    - state: decor_wingette_circle
+      color: "#16a3e9"
+    - state: icon_magic
+  - type: GuideHelp
+    guides:
+    - Telescience
+
+- type: entity
+  parent: BookBase
+  id: BookTeleframe
+  name: the teleframe project
+  description: A report filled with a bunch of pseudoscientific jargon to impress upper management.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/folders.rsi
+    layers:
+    - state: folder-colormap
+      color: "#169ee2"
+    - state: folder-overlay-paper
+    - state: folder-base
+  - type: Paper
+    content: book-text-telescience
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#169ee2"
+      right:
+      - state: inhand-right
+        color: "#169ee2"

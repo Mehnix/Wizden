@@ -178,7 +178,8 @@
     teleportFinishEffect: [RadiationPulseBlueFlash]
     teleportFailEffect: [RadiationPulseRedFlash]
   - type: TeleframeIncidentLiable
-    incidentSeverityMinimum:
+  - type: AnomalousEffectManager
+    severityThreatMinimum:
       Minor: 0
   - type: ChargeRecharge
     chargeDuration: 1

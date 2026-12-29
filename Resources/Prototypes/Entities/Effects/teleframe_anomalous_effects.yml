@@ -2,9 +2,7 @@
   id: AnomalousEffectMinorTable
   table: !type:GroupSelector
     children:
-    - id: AEPlasmaGas
-    - id: AETritiumGas
-    - id: AEFrezonGas
+    - id: AEMothroach
 
 - type: entity
   parent: BaseXenoArtifactEffect
@@ -58,3 +56,23 @@
     - !type:CreateGas
       gas: Frezon
       moles: 100
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEMothroach
+  name: polymorphing x5
+  description: Turns into a mothroach
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:AreaEffect
+      userCondition: Prioritise #as an incident this does nothing, as an artifact, this converts the user of the artifact.
+      range: 5
+      targets: 10
+      whitelist:
+        components:
+        - MobState
+        - HumanoidProfile
+      effects:
+      - !type:Polymorph
+        prototype: ArtifactMothroach

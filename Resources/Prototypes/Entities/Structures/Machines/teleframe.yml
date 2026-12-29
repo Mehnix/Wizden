@@ -108,7 +108,7 @@
       Send: TeleportFromEffect
       Receive: TeleportToEffect
   - type: TeleframeIncidentLiable
-    incidentChance: 1
+  - type: AnomalousEffectManager
   - type: ChargeRecharge
     chargeDuration: 5
     rechargeDuration: 20

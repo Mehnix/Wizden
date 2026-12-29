@@ -543,3 +543,25 @@
         - id: ClothingHandsGlovesFingerless
         - id: FoodFrozenPopsicleJumbo
           amount: 2
+
+- type: entity
+  parent: ClothingBackpackDuffelScience
+  id: ClothingBackpackDuffelTeleframe
+  name: teleframe installation bag
+  description: A bag containing the neccessities for setting up a teleframe.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: TeleframeScienceFlatpack
+        - id: TeleportCharge
+          amount: 2
+        - id: ComputerTeleframeFlatpack
+        - id: TeleportBeacon
+          amount: 2
+        - id: Multitool
+        - id: CableMVStack
+        - id: BookTelescience
+        - id: BookTeleframe
+

@@ -26,7 +26,15 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
     {
         ent.Comp.MaxScience = Random.Next(ent.Comp.MinScienceRoll, ent.Comp.MaxScienceRoll);
         ent.Comp.CurrentScience = ent.Comp.MaxScience;
+
         Dirty(ent);
+
+        if (!TryComp(ent, out TeleframeIncidentLiableComponent? incidentComp))
+            return;
+
+
+
+
     }
 
     /// <summary>
@@ -75,6 +83,5 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
         }
         return damage;
     }
-
 }
 

@@ -74,8 +74,8 @@ public abstract partial class SharedTeleframeSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnReady(Entity<TeleframeConsoleComponent> ent, ref TeleframeToConsoleRelayEvent<TeleframeReadyEvent> args)
     {
-        Log.Debug($"{ToPrettyString(GetEntity(args.Args.User))}");
-        if (!Timing.IsFirstTimePredicted)
+        //Log.Debug($"{ToPrettyString(GetEntity(args.Args.User))}");
+        if (Timing.IsFirstTimePredicted)
             return;
 
         _audio.PlayPredicted(ent.Comp.TeleportRechargedSound, ent.Owner, ent.Owner);

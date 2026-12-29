@@ -183,6 +183,17 @@
     revertOnCrit: true
     duration: 20
 
+- type: polymorph
+  id: ArtifactMothroach
+  configuration:
+    entity: MobMothroach
+    forced: true
+    transferName: false
+    inventory: None
+    revertOnDeath: true
+    revertOnCrit: true
+    duration: 10
+
 # Polymorphs for Wizards polymorph self spell
 - type: polymorph
   id: WizardSpider

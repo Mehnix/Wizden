@@ -1,3 +1,4 @@
+using Content.Shared.EntityTable;
 using Robust.Shared.Prototypes;
 using Robust.Shared.GameStates;
 
@@ -11,7 +12,7 @@ namespace Content.Shared.Telescience.Components;
 public sealed partial class TelescienceFractureComponent : Component
 {
     /// <summary>
-    /// Maximum amount of science points that can rolled for
+    /// Maximum amount of HP (science points) that can rolled for
     /// </summary>
     [DataField]
     public int MaxScienceRoll = 30000;
@@ -20,7 +21,7 @@ public sealed partial class TelescienceFractureComponent : Component
     /// Minimum amount of HP (science points) that can be rolled for
     /// </summary>
     [DataField]
-    public int MinScienceRoll = 15000;
+    public int MinScienceRoll = 10000;
 
     /// <summary>
     /// science points gradiant, damage = Multiplier * Gradiant/(Distance+Gradiant)
@@ -30,7 +31,7 @@ public sealed partial class TelescienceFractureComponent : Component
     public float Gradiant = 2f;
 
     /// <summary>
-    /// A prototype beam shot between telecharges and the fracture
+    /// A prototype beam shot between telecharges and the reality fracture when in scan range
     /// </summary>
     [DataField]
     public EntProtoId LinkBeamProto = "AnomalyTechBeam";
@@ -47,5 +48,5 @@ public sealed partial class TelescienceFractureComponent : Component
     /// The distortion's current extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public int CurrentScience = 1000;
+    public int CurrentScience = 10000;
 }

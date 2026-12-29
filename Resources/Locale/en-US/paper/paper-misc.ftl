@@ -82,3 +82,105 @@ book-text-reinforcement-initiation = [color=red][head=3]WELCOME TO THE SYNDICATE
     - Ensure your adaptive Syndicate ID Card properly displays your false identity, ask your commander how to do this if you have failed to remember your training.
 
     - Above all, remember:[bold] DEATH TO NANOTRASEN. [/bold]
+
+book-text-telescience = [head=3]Miniaturised Anomaly Core Manipulation Technologies for Use in Bluespace Traversal[/head]
+
+    - [bold]Special Technical Report - Unclassified[/bold]
+
+    Prepared by: Special Technologies Division, NanoTrasen 2526
+
+    Supported jointly by:
+
+    - NanoTrasen Special Technologies Initiative
+    - Cybersun Independent Research and Development Fund
+
+    Acknowledgements: W. Sparks, R. Roachson, G. Riley
+
+    - [bold]Foreword[/bold]
+
+    This study has established a method for stabilising Anomaly Cores in plasma confinement. The Teleframe core can be stabilised and made to perform as required using this technical report as a guide.
+
+    This report represents the successful completion of the technological analysis work initiated during the Special Traversal Study (See NTP-220-2526)
+
+    - [bold]The Teleframe Project[/bold]
+
+    The "Modular Teleportation Frame", or "Teleframe" concept is that of a self-contained man-portable machine for instant traversal of material or persons over indefinite distance.
+
+    The Teleframe amplifies the latent Bluespace connection of its contained anomaly core to link two locations together, creating a wormhole that pulls material or persons from one side to the other.
+
+    Unlike prior teleportation technology, this implementation does not limit itself to a single object at a time, nor require a non-portable, networked teleportation array for function.
+
+    - [bold]Analysis [/bold]
+
+    This section outlines the analysis performed in the creation of the Teleframe.
+
+    This report is built upon on the work of NTT-13371-2523 in the use of electrically charged plasma-excitation upon anomalous objects to generate distortions within bluespace.
+
+    As opposed to a broadwave distortion, the Teleframe instead creates a focused beam to an identified location, creating a localised, rapidly collapsing anomalous event (defined as a "Teleportal") at the Source (The Teleframe) and the Target (A set of coordinates or Teleport Beacon).
+
+    Teleportation will either "Send" (Source to Target) or "Receive" (Target to Source). With in both instances the "End" Teleportal being pulled towards the "Start" Teleportal to create the wormhole effect.
+
+    Four primary considerations are neccessary for maintaining stability of teleportation with this method.
+
+    - For teleportation to occur, a stable, empty, material surface is required at the end point.
+
+        The requirement of Anomalous Objects to require an "anchoring" material surface on manifestation prevents use of the Teleframe to teleport directly into empty space. Although does not prevent teleporting material or person from empty space.
+
+        The Teleframe's generated anomalous end point, while a physical object, does not possess mass, and may materialise inside other physical objects. For the safety of material and persons, software will cause teleport failiure should this occur.
+
+        Teleport failiure will also occur should should power be lost during charging, or either the end point or start point Teleportals be destroyed or subjected to strong electromagnetic interference.
+
+    - For teleportation to a known location, due to the 1:1 layering of Bluespace upon reality (NTT-12954-2522), coordinate relaying allows the Teleframe to direct the focused beam to a specified location.
+
+        This requires confidence in the static position of the endpoint relative to the startpoint to prevent targeting drift.
+
+        As such coordinate teleportation is relative to space the structure the Teleframe is in to act as a reference, coordinate teleportation to a planet from a station or vice versa would not be feasible due to different relative motion.
+
+        Standardised designs are locked to 50 kilometres, although this is not as a result of hardware precision but instead to prevent user error.
+
+    - For teleportation to an unknown location, a location in motion, or one at extreme distance, further peripheral devices are required.
+
+        An appropriately linked and activated Teleport Beacon permits station-to-planet, or vessel-to-vessel traversal over any distance regardless of difference of motion.
+
+    The "Teleport Beacon" was developed alongside the Teleframe. When a Teleport Beacon is linked to the controlling device of the Teleframe, typically a console, its unique ID will be registered to it.
+
+    The Teleport Beacon is itself a minimal-power plasma-excitation device. Providing an electrical charge to two rotating plasma-grates to "stir" localised bluespace.
+
+    This process does not permit any anomalous activity, but instead acts as a guide-point for Teleframe coordinate detection upon initiation.
+
+    During Teleportation charging, the Teleframe can locate this bluespace ripple and maintain target of it, even through FTL transition.
+
+    - [bold]Analysis Procedure[/bold]
+
+    This section introduces new developments discovered through the application of the Teleframe.
+
+    The development of the Teleframe has resulted in a greater understanding of Anomalous Study. Leading to the discovery of "Fractures" in Reality. These anomalous structures can be described as a malformed, or incomplete Anomaly.
+
+    Such structures are invisible, and do not physically exist in their entirity within physical space. Instead pressing against reality from within Bluespace unless destabilised.
+
+    The "Bluespace Depth Charge" was developed to study these Reality Fractures. Designed to use the Teleframe's energy to force an unstable pulse from the Fracture. Allowing its effects on reality to be studied.
+
+    This pulsing can also been seen resulting from Physical Anomalies, although does not provide any new scientific insight.
+
+    As with Physical Anomalies, if sufficiently destabilised these Reality Fractures will enter a supercritical state. Unlike Physical Anomalies, the results of these effets are far less predictable and, usually, far less dangerous.
+
+    The revived study of "Telescience" has been conceived with the purpose understanding the destabilising processes of these reality fractures, and the anomalous shards created at its supercritical demise.
+
+    Note that the specific study of Anomalous Shards, and their relation to XenoArcheology is outside the scope of this work.
+
+    - [bold]Conclusion and Recommendations[/bold]
+
+    The Teleframe, and its accompanying peripherals and controlling equipment have been successfully implemented in a trial state aboard stakeholder-held properties across the Spinward Sector, per Approval of SolGov Research and Standards process approval.
+
+    The field of Telescience and its effects upon the existing study of XenoArcheology are advised to be further investigated within future work.
+
+    It is recommended to build upon the "Modular" aspect of the Teleframe itself to optimise for specific usecases and introduce additional functionality.
+
+    - [bold]Usage Advisory[/bold]
+
+    For use of the Teleframe, it is advised that all interactions with unconstrained Bluespace Energies may result in risk to the health of those without suitable protection. For teleportation, low levels of ionising radiation will be produced at the exact instant of teleportation.
+
+    Frequent uses of teleportation through the Teleframe will require radioactive protection to mitigate these health issues.
+
+    Furthermore, the turmultous nature of Bluespace may result in additional Anomalous Effects similar to those produced by Reality Fractures. Recording of these effects and their results will be beneficial for the growing field of Telescience.
+
