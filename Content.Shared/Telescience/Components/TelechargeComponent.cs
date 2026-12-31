@@ -1,5 +1,4 @@
 using Content.Shared.Radio;
-using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
@@ -18,13 +17,14 @@ public sealed partial class TelechargeComponent : Component
     /// Detection range (radius)
     /// </summary>
     [DataField]
-    public int Range = 20;
+    public int Range = 30;
 
     /// <summary>
     /// Sends a special event to detected targets if the entity this component is attached to suffers a teleport incident
     /// </summary>
     [DataField]
     public bool InformOnIncident = true;
+
     /// <summary>
     /// Radio channel to announce discovery on
     /// </summary>
@@ -38,7 +38,7 @@ public sealed partial class TelechargeComponent : Component
     public int ScanRange = 4;
 
     /// <summary>
-    /// Time before telecharge cools off. A cooling off telecharge has the TelechargeRechargingComponent, which can be added to the blacklist to prevent other telecharges scanning
+    /// Time before telecharge cools off. A cooling off telecharge has the TelechargeRechargingComponent, which prevents other telecharges scanning
     /// </summary>
     [DataField]
     public TimeSpan RechargeDuration = TimeSpan.FromSeconds(5);

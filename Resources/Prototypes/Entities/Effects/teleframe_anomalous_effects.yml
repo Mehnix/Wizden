@@ -2,7 +2,12 @@
   id: AnomalousEffectMinorTable
   table: !type:GroupSelector
     children:
-    - id: AEMothroach
+    - id: AEPlasmaGas
+    - id: AETritiumGas
+    - id: AEVomit
+    - id: AEIgniteSingle
+    - id: AEScream
+    - id: AELaugh
 
 - type: entity
   parent: BaseXenoArtifactEffect
@@ -60,15 +65,16 @@
 - type: entity
   parent: BaseAETrigger
   id: AEMothroach
-  name: polymorphing x5
+  name: polymorphing
   description: Turns into a mothroach
   components:
   - type: EntityEffectOnTrigger
     effects:
     - !type:AreaEffect
       userCondition: Prioritise #as an incident this does nothing, as an artifact, this converts the user of the artifact.
-      range: 5
-      targets: 10
+      selfCondition: Ignore
+      range: 3
+      targets: 1
       whitelist:
         components:
         - MobState
@@ -76,3 +82,88 @@
       effects:
       - !type:Polymorph
         prototype: ArtifactMothroach
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEVomit
+  name: induced vomiting
+  description: induced vomiting
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:AreaEffect
+      range: 3
+      whitelist:
+        components:
+        - Satiation
+      effects:
+      - !type:Vomit
+        conditions:
+        - !type:MobStateCondition
+          mobstate: Alive
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEIgniteSingle
+  name: minor ignition
+  description: minor ignition
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:AreaEffect
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Alive
+      userCondition: IgnoreConditional
+      range: 3
+      targets: 1
+      whitelist:
+        components:
+        - MobState
+      effects:
+      - !type:Flammable
+        multiplier: 1
+      - !type:Ignite
+
+- type: entity
+  parent: BaseAETrigger
+  id: AEScream
+  name: induced traumatic response
+  description: induced traumatic response
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:AreaEffect
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Alive
+      range: 5
+      whitelist:
+        components:
+        - MobState
+      effects:
+      - !type:Emote
+        emote: Scream
+
+- type: entity
+  parent: BaseAETrigger
+  id: AELaugh
+  name: induced amusement response
+  description: induced amusement response
+  components:
+  - type: EntityEffectOnTrigger
+    effects:
+    - !type:AreaEffect
+      conditions:
+      - !type:MobStateCondition
+        mobstate: Alive
+      range: 5
+      whitelist:
+        components:
+        - MobState
+      effects:
+      - !type:Emote
+        emote: Laugh
+
+
+

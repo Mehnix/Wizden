@@ -1,4 +1,3 @@
-using Content.Shared.EntityTable;
 using Robust.Shared.Prototypes;
 using Robust.Shared.GameStates;
 using Content.Shared.Destructible.Thresholds;
@@ -16,7 +15,7 @@ public sealed partial class TelescienceFractureComponent : Component
     /// Min/Max amount of HP (science points) that can rolled for
     /// </summary>
     [DataField]
-    public MinMax ScienceAmount = new(3, 5);
+    public MinMax ScienceAmount = new(10000, 20000);
 
     /// <summary>
     /// Min/Max amount of HP (science points) that can rolled for
@@ -49,7 +48,7 @@ public sealed partial class TelescienceFractureComponent : Component
     /// The fracture's current extractable science
     /// </summary>
     [ViewVariables, AutoNetworkedField]
-    public int CurrentScience = 10000;
+    public int CurrentScience = 1;
 
     /// <summary>
     /// The fracture's Severity.

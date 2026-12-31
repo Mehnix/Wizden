@@ -19,6 +19,9 @@ public sealed partial class VisibilityAnomalySystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnPulse(Entity<VisibilityAnomalyComponent> ent, ref AnomalyPulseEvent args)
     {
+        if (HasComp<AnomalySupercriticalComponent>(ent)) //we're exploding so don't do anything
+            return;
+
         SetVisibility(ent, true);
         ent.Comp.Visible = true;
         if (TryComp(ent, out AnomalyPulsingComponent? anomComp))
@@ -35,6 +38,7 @@ public sealed partial class VisibilityAnomalySystem : EntitySystem
         SetVisibility(ent, true);
         ent.Comp.Visible = true;
         ent.Comp.HideTime = null;
+        Dirty(ent);
     }
 
     /// <summary>
@@ -67,7 +71,7 @@ public sealed partial class VisibilityAnomalySystem : EntitySystem
             if (anom.HideTime == null)
                 continue;
 
-            if (_timing.CurTime < anom.HideTime)
+            if (anom.Visible == true && _timing.CurTime >= anom.HideTime)
             {
                 anom.HideTime = null;
                 anom.Visible = false;

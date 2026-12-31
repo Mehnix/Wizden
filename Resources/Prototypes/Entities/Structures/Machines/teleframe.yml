@@ -131,8 +131,8 @@
       Send: TeleportFromEffectQuiet
       Receive: TeleportToEffectQuiet
   - type: TeleframeIncidentLiable
-    incidentChance: 0.05
-    incidentMultiplier: 0.50
+  - type: AnomalousEffectManager
+    severityMultiplier: 0.50
   - type: ChargeRechargePower
     powerUseActive: 5000
   - type: ChargeRecharge
@@ -169,7 +169,7 @@
   - type: ChargeRechargePower
     powerUseActive: 1000
   - type: ChargeRecharge
-    chargeDuration: 0.5
+    chargeDuration: 0.1
     rechargeDuration: 0.5
   - type: Sprite
     sprite: Structures/teleframe.rsi
@@ -191,13 +191,13 @@
   components:
   - type: Teleframe
     teleportBeginEffect: [EffectGravityPulse]
-    teleportFinishEffect: [EffectFlashBluespace, EffectGravityPulse]
+    teleportFinishEffect: [RadiationPulseBlueFlash]
     teleportScatterRange: 0.25
-    teleportRadius: 0.5
+    teleportRadius: 1.5
     teleportFailEffect: [EffectFlashBluespace]
     teleportModeEffects:
       Send: MobMothroach #these entities can be anything that doesn't despawn too quickly
       Receive: MobMothroach #they'll delete themselves after teleportation concludes
   - type: ChargeRecharge
-    chargeDuration: 5 #give time for the moffs to wander around
-    rechargeDuration: 5
+    chargeDuration: 10 #give time for the moffs to wander around and be picked up
+    rechargeDuration: 1

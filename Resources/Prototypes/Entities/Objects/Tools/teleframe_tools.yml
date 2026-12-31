@@ -140,7 +140,7 @@
 
 - type: entity
   name: handheld teleframe
-  parent: [BaseHandheldComputer, BaseTeleframe, BaseCentcommContraband]
+  parent: [BaseItem, BaseTeleframe, BaseCentcommContraband]
   id: HandHeldTeleframe
   suffix: Admeme
   description: A miniaturised teleframe for the highest of Central Command. A key to practically anywhere.
@@ -177,10 +177,10 @@
     teleportRadius: 0.45
     teleportFinishEffect: [RadiationPulseBlueFlash]
     teleportFailEffect: [RadiationPulseRedFlash]
-  - type: TeleframeIncidentLiable
-  - type: AnomalousEffectManager
-    severityThreatMinimum:
-      Minor: 0
+  #- type: TeleframeIncidentLiable
+  #- type: AnomalousEffectManager
+  #  severityThreatMinimum:
+  #    Minor: 0
   - type: ChargeRecharge
     chargeDuration: 1
     rechargeDuration: 1
@@ -236,6 +236,7 @@
     announcementChannel: Science
 
 - type: entity
+  parent: BaseAnomaly
   id: RealityFracture
   name: reality fracture
   description: A malformed tear in the fabric of reality that failed to manifest as a true anomaly.
@@ -288,6 +289,8 @@
     pulseStabilityVariation: 0,0
     decayThreshold: -1
     growthThreshold: 10
+    minPulseLength: 10
+    maxPulseLength: 20
     supercriticalSoundAtAnimationStart:
       collection: AnomalyBluespaceSupercritical
     pulseSound:
@@ -308,26 +311,9 @@
     - settings:
         spawnOnSuperCritical: true
         minRange: 0.0
-        maxRange: 0.1
+        maxRange: 1
       spawns:
       - RadiationPulseBlueLong
-  - type: InteractionOutline
-  - type: Clickable
-  - type: Damageable
-  - type: Appearance
-  - type: AnimationPlayer
-  - type: SecretDataAnomaly
-    randomStartSecretMin: 0
-    randomStartSecretMax: 2
-  - type: DamageOnInteract
-    damage:
-      types:
-        Radiation: 10
-    popupText: anomaly-component-contact-damage
-  - type: DamageOnAttacked
-    damage:
-      types:
-        Radiation: 10
 
 
 

@@ -65,7 +65,7 @@ public abstract partial class SharedTelescienceFractureSystem : EntitySystem
         rand.SetSeed(SharedRandomExtensions.HashCodeCombine((int)_timing.CurTick.Value, GetNetEntity(ent.Owner).Id));
 
         var totalSeverity = Math.Ceiling(ent.Comp.AverageSeverity + ent.Comp.BonusSeverity);
-        totalSeverity = totalSeverity < effList.Count ? totalSeverity : effList.Count; //prevent
+        totalSeverity = totalSeverity < effList.Count ? totalSeverity : effList.Count; //prevent triggering more times than we have events
 
         for (var i = 0; i < totalSeverity; i++)
         {
